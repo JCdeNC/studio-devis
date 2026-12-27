@@ -23,6 +23,8 @@
   // Affichage instantané (Index v191) : un écran qui le demande (withUserObject({ instant: 1 })) s'affiche tout de suite avec la copie gardée,
   // puis se redessine quand le serveur répond (rien si c'est identique). Jamais une copie plus ancienne que la dernière modification faite ici.
   var ecritA = 0, fraisA = {}, majEnCours = 0;
+  var ecranEnCours = 0, ecranFini = Date.now();   // appels demandés par l'écran (les copies d'avance attendent qu'ils soient finis)
+  function noteEcrit() { ecritA = Date.now(); ecrire('dernierEcrit', ecritA); }
   var MSG_INTERNET = 'Hors connexion : cette action a besoin d’internet. Elle sera possible au retour du réseau.';
 
   // ---------- mémoire de l'appareil (IndexedDB) ----------
@@ -116,7 +118,7 @@
     var lecture = LECTURES.indexOf(fn) >= 0, k = cleCache(fn, args), t0 = Date.now();
     if (fn === 'apiVignette') return vignette(args, k);
     var ecrit = !lecture && fn !== 'apiDerniereAction';
-    if (ecrit) ecritA = Date.now();
+    if (ecrit) noteEcrit();
     var horsLigne = function () {
       if (fn === 'apiDerniereAction') return null;   // jamais l'action d'avant (elle annulerait une modification du serveur)
       if (lecture) return lire(k).then(function (r) {
@@ -131,11 +133,11 @@
     return lire('file', []).then(function (q) { return q.length ? synchroniser() : null; }).then(function () {
       if (etat.horsLigne) return horsLigne();
       return serveur(fn, args, lecture ? 25000 : 0).then(function (r) {
-        if (lecture) { fraisA[k] = t0; ecrire(k, r); ecrire('derniereSynchro', Date.now()); apresLecture(fn, args, r); }
-        if (ecrit) ecritA = Date.now();
+        if (lecture) { fraisA[k] = t0; if (t0 > ecritA) ecrire('h:' + k, t0); ecrire(k, r); ecrire('derniereSynchro', Date.now()); apresLecture(fn, args, r); }
+        if (ecrit) noteEcrit();
         return r;
       }, function (e) {
-        if (ecrit) ecritA = Date.now();
+        if (ecrit) noteEcrit();
         if (!e.reseau) throw e;
         passerHorsLigne();
         if (lecture || fn === 'apiDerniereAction') return horsLigne();
@@ -354,32 +356,55 @@
     var d1 = new Date(d0); d1.setDate(d1.getDate() + 41);
     return [isoL(d0), isoL(d1)];
   }
+  /* Les copies d'avance passent une par une et seulement quand l'application est au repos (aucun appel de l'écran depuis 1,5 s) :
+     elles ne ralentissent plus les clics. Une copie de moins de 30 min, faite après la dernière modification, n'est pas redemandée. */
+  var fileFond = Promise.resolve(), FRAIS_MS = 30 * 60000;
+  function calme() {
+    return new Promise(function (res) {
+      (function voir() { if (!ecranEnCours && Date.now() - ecranFini > 1500) res(); else setTimeout(voir, 400); })();
+    });
+  }
+  function enFond(f) { fileFond = fileFond.then(calme).then(f).catch(function () {}); return fileFond; }
+  function siVieux(k, f) {
+    return Promise.all([lire('h:' + k, 0), lire('dernierEcrit', 0)]).then(function (x) {
+      if (x[0] > x[1] && Date.now() - x[0] < FRAIS_MS) return;
+      return f();
+    });
+  }
   function copier(fn, args) {
-    var t0 = Date.now(), kc = cleCache(fn, [CFG.key].concat(args));
-    return serveur(fn, [CFG.key].concat(args), 30000).then(function (r) { if (t0 > ecritA) fraisA[kc] = t0; return ecrire(kc, r); }, function () {});
+    var kc = cleCache(fn, [CFG.key].concat(args));
+    return enFond(function () {
+      return siVieux(kc, function () {
+        var t0 = Date.now();
+        return serveur(fn, [CFG.key].concat(args), 30000).then(function (r) {
+          if (t0 > ecritA) { fraisA[kc] = t0; ecrire('h:' + kc, t0); }
+          return ecrire(kc, r);
+        }, function () {});
+      });
+    });
+  }
+  function copierDetails() {
+    return enFond(function () {
+      return siVieux('details', function () {
+        var t0 = Date.now();
+        return serveur('apiDetailsDossiers', [CFG.key], 60000).then(function (tout) {
+          deja.details = Date.now();
+          if (t0 > ecritA) ecrire('h:details', t0);
+          return Promise.all(Object.keys(tout || {}).map(function (num) { return ecrire('c:apiDossier|' + JSON.stringify([num]), tout[num]); }));
+        }, function () {});
+      });
+    });
   }
   function apresLecture(fn, args) {
-    if (fn === 'apiDossiers' && uneFois('details', 10 * 60000)) {
-      serveur('apiDetailsDossiers', [CFG.key], 60000).then(function (tout) {
-        return Promise.all(Object.keys(tout || {}).map(function (num) { return ecrire('c:apiDossier|' + JSON.stringify([num]), tout[num]); }));
-      }, function () {});
-    }
+    if (fn === 'apiDossiers' && uneFois('details', 10 * 60000)) copierDetails();
     if (fn === 'apiAgenda' && args[1] && args[2] && uneFois('agenda' + args[1], 60 * 60000)) {
       var m = new Date(args[1] + 'T12:00:00'); m.setDate(m.getDate() + 7);   // mois affiché
-      [-1, 1, 2, 3].reduce(function (p, k) {
-        return p.then(function () { var b = bornesMois(m.getFullYear(), m.getMonth() + k); return copier('apiAgenda', b); });
-      }, Promise.resolve());
+      [1, -1, 2, 3].forEach(function (k) { copier('apiAgenda', bornesMois(m.getFullYear(), m.getMonth() + k)); });
     }
     if (uneFois('depart', 30 * 60000)) {
       setTimeout(function () {
-        ['apiTodo', 'apiDossiers', 'apiClients', 'apiTableau', 'apiPartenaires'].reduce(function (p, f) {
-          return p.then(function () { return copier(f, []); });
-        }, Promise.resolve()).then(function () {
-          return serveur('apiDetailsDossiers', [CFG.key], 60000).then(function (tout) {
-            deja.details = Date.now();
-            return Promise.all(Object.keys(tout || {}).map(function (num) { return ecrire('c:apiDossier|' + JSON.stringify([num]), tout[num]); }));
-          }, function () {});
-        });
+        ['apiTodo', 'apiDossiers', 'apiClients', 'apiTableau', 'apiPartenaires'].forEach(function (f) { copier(f, []); });
+        copierDetails();
       }, 4000);
     }
   }
@@ -409,7 +434,9 @@
             lire(kc).then(function (r) { if (r !== undefined) try { ok(r, u); } catch (e) {} });
           }
           var fini = function () { servi = true; if (montre !== null) { majEnCours = Math.max(0, majEnCours - 1); majBandeau(); } };
-          Promise.resolve().then(function () { return appeler(k, args); }).then(function (r) {
+          ecranEnCours++;
+          var libre = function () { ecranEnCours--; ecranFini = Date.now(); };
+          Promise.resolve().then(function () { return appeler(k, args); }).then(function (r) { libre(); return r; }, function (e) { libre(); throw e; }).then(function (r) {
             var deja = montre !== null && JSON.stringify(r) === montre;
             fini();
             if (ok && !deja) ok(r, u);
@@ -483,7 +510,7 @@
   // et si la version a changé, un bouton « Nouvelle version prête » permet de l'ouvrir tout de suite.
   function nouvellePage() {
     if (!CFG.rafraichir || !navigator.onLine) return;
-    fetch(CFG.url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    return fetch(CFG.url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ key: CFG.key, studio: 'page' }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -509,7 +536,7 @@
     document.body.appendChild(b);
   }
   var pageDemandee = false;
-  function plusTard() { if (pageDemandee) return; pageDemandee = true; setTimeout(nouvellePage, 2500); }
+  function plusTard() { if (pageDemandee) return; pageDemandee = true; setTimeout(function () { enFond(nouvellePage); }, 2500); }
   document.addEventListener('DOMContentLoaded', plusTard);
   window.addEventListener('load', plusTard);
 
