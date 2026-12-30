@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Crachá</title>
+<meta name="description" content="Créez votre crachá de guide, recto seul, et enregistrez-le en PDF ou JPEG pour l’impression.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Studio Crachá">
+<meta property="og:description" content="Créez votre crachá de guide et enregistrez-le en PDF ou JPEG pour l’impression.">
+<link rel="icon" href="../favicon.png">
+<meta name="claude:search" content="Un petit atelier pour créer un crachá (badge) de guide, recto seul. On choisit un modèle, la police, les couleurs, la photo, le logo et un QR code, avec un aperçu en direct pendu à un cordon sur fond jaune. On enregistre le résultat en JPEG ou en PDF à taille réelle pour l'impression. Générateur de badge, carte professionnelle, ID card maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Montserrat:wght@500;800&family=Poppins:wght@500;700&family=Oswald:wght@400;600&family=Nunito:wght@600;900&family=Playfair+Display:wght@500;800&family=Raleway:wght@500;800&family=Bebas+Neue&family=Lobster&family=Roboto+Slab:wght@400;800&family=Archivo+Narrow:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sun:light-dark(#f6c738,#3a2d08);--bg:light-dark(#fff,#171611);--ink:light-dark(#1c1a14,#f6f1e3);--soft:light-dark(#5e594b,#bdb6a2);--line:light-dark(#d9d4c5,#45412f);--field:light-dark(#fff,#232117);--act:light-dark(#1c1a14,#f6c738);--on:light-dark(#fff,#1c1a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:8px 14px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+.go{background:var(--act);color:var(--on);border-color:var(--act)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.stage{background:var(--sun);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 16px 20px;overflow:hidden}
+.hang{display:flex;flex-direction:column;align-items:center;flex:0 1 auto}
+.strap{width:26px;height:9vh;flex:none;margin-bottom:-6px}
+.clip{width:34px;height:26px;border:5px solid #8d8d8d;border-radius:8px;background:linear-gradient(#e9e9e9,#a9a9a9);flex:none;margin-bottom:-12px;z-index:1}
+#cv{display:block;height:min(66vh,620px);width:auto;border-radius:3.5%/2.2%;box-shadow:0 18px 40px #0005;touch-action:pan-y;background:#fff}
+#cv.grab{cursor:grab;touch-action:none}
+.out{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stage p{margin:0;font-size:14px;text-align:center}
+@media(max-width:760px){
+ main{display:block}
+ .stage{height:auto;z-index:5;gap:10px;padding:0 12px 10px;box-shadow:0 4px 14px #0003}
+ .strap{height:14px}.clip{height:20px;margin-bottom:-9px}
+ #cv{height:min(43vh,380px)}
+ .stage p{display:none}
+ .out{gap:8px;flex-wrap:nowrap}.out button{font-size:14px;padding:8px 10px}
+}
+</style>
+<main>
+<section class="stage" aria-label="Aperçu du crachá">
+  <div class="hang"><div class="strap" id="strap"></div><div class="clip"></div>
+  <canvas id="cv" role="img" aria-label="Aperçu du crachá"></canvas></div>
+  <div class="out"><button class="go" id="bPdf">Enregistrer en PDF</button><button class="go" id="bJpg">Enregistrer en JPEG</button></div>
+  <p id="tip">Glissez la photo sur l’aperçu pour la recadrer.</p>
+</section>
+<style>
+.panel{padding:28px clamp(16px,4vw,48px) 60px;max-width:760px;width:100%}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}
+.panel>p{margin:0 0 18px;color:var(--soft)}
+fieldset{border:0;border-top:1.5px solid var(--line);margin:0;padding:20px 0 24px}
+legend{float:left;width:100%;font-weight:800;font-size:20px;margin-bottom:12px;padding:0}
+legend+*{clear:both}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g .w{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600}
+input[type=text],select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);font-size:16px;font-weight:400}
+input[type=range]{display:block;width:100%;height:44px;accent-color:var(--act);margin:0}
+input[type=color]{display:block;width:100%;height:44px;margin-top:4px;padding:3px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+.ck input{width:22px;height:22px;accent-color:var(--act);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pick button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
+.pal button{padding:0;width:58px;height:44px;overflow:hidden;display:flex}
+.pal i{flex:1;height:100%}
+.fonts button{font-size:18px;font-weight:700}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1a14;color:#fff;padding:12px 18px;border-radius:12px;z-index:20;width:max-content;max-width:calc(100vw - 32px);font-weight:600}
+dialog{border:0;border-radius:16px;padding:22px;max-width:420px;width:calc(100vw - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog img{display:block;max-width:100%;max-height:52vh;margin:14px auto;border:1px solid var(--line)}
+dialog h2{margin:0;font-size:22px;line-height:1.2}
+@media(max-width:420px){.g.c{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:32px}}
+</style>
+<section class="panel">
+  <h1>Studio Crachá</h1>
+  <p>Votre badge, recto seul, prêt à imprimer. Tout reste sur votre appareil.</p>
+  <div class="row">
+    <label style="flex:1 1 180px">Mes crachás<select id="list"></select></label>
+  </div>
+  <div class="row">
+    <button id="bNew">Nouveau</button><button id="bDup">Dupliquer</button><button id="bDel">Supprimer</button><button id="bUndo" disabled>Annuler</button>
+  </div>
+
+  <fieldset><legend>Modèle</legend>
+    <div class="row pick" id="models"></div>
+    <div class="g"><label>Format<select id="f-size"><option value="1">Carte standard, 54 × 85,6 mm</option><option value="1.6">Grand badge, 86,4 × 137 mm</option></select></label>
+    <label class="ck"><input type="checkbox" id="f-slot">Marquer le trou du cordon</label></div>
+  </fieldset>
+
+  <fieldset><legend>Photo et logo</legend>
+    <div class="row"><button id="bPhoto">Choisir la photo</button><button id="xPhoto">Retirer la photo</button><button id="bLogo">Choisir le logo</button><button id="xLogo">Retirer le logo</button></div>
+    <input type="file" id="fPhoto" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="fLogo" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="g"><label>Zoom de la photo<input type="range" id="f-zoom" min="1" max="3" step=".02"></label>
+    <label id="shapeBox">Forme de la photo<select id="f-shape"><option value="round">Ronde</option><option value="soft">Coins arrondis</option><option value="square">Carrée</option></select></label></div>
+  </fieldset>
+
+  <fieldset><legend>Textes</legend>
+    <div class="g">
+      <label>Nom<input type="text" id="f-name" maxlength="40" autocomplete="off"></label>
+      <label>Fonction<input type="text" id="f-role" maxlength="50"></label>
+      <label>Lieu ou spécialité<input type="text" id="f-place" maxlength="50"></label>
+      <label>Langues<input type="text" id="f-langs" maxlength="50"></label>
+      <label>N° Cadastur<input type="text" id="f-cad" maxlength="30"></label>
+      <label>Valable jusqu’au<input type="text" id="f-valid" maxlength="20" placeholder="MM/AAAA"></label>
+      <label>Entreprise ou marque<input type="text" id="f-brand" maxlength="30"></label>
+      <label>Étiquette<input type="text" id="f-tag" maxlength="20"></label>
+      <label class="w">Bas du badge (site, Instagram ou téléphone)<input type="text" id="f-foot" maxlength="48"></label>
+      <label class="w">QR code : lien à ouvrir (facultatif)<input type="text" id="f-qr" maxlength="200" placeholder="https://… ou https://wa.me/5521…"></label>
+    </div>
+    <p class="note">Un champ vide n’apparaît pas sur le badge.</p>
+  </fieldset>
+
+  <fieldset><legend>Police</legend>
+    <div class="row pick fonts" id="fonts"></div>
+    <div class="g"><label>Taille du nom<input type="range" id="f-ns" min=".7" max="1.5" step=".02"></label>
+    <label>Taille des autres textes<input type="range" id="f-ts" min=".8" max="1.3" step=".02"></label>
+    <label class="ck"><input type="checkbox" id="f-caps">Nom en majuscules</label></div>
+  </fieldset>
+
+  <fieldset><legend>Couleurs</legend>
+    <div class="row pal" id="pals"></div>
+    <div class="g c"><label>Principale<input type="color" id="f-c1"></label><label>Accent<input type="color" id="f-c2"></label><label>Fond<input type="color" id="f-c3"></label><label>Texte<input type="color" id="f-c4"></label></div>
+  </fieldset>
+
+  <fieldset><legend>Impression</legend>
+    <label>Type de PDF<select id="f-pdf"><option value="a4">Feuille A4, taille réelle avec traits de coupe</option><option value="card">Carte seule avec 2 mm de fond perdu, pour l’imprimeur</option></select></label>
+    <p class="note">Imprimez à 100 %, sans « ajuster à la page ». Pour un badge durable, demandez une carte PVC au format CR80.</p>
+    <p class="note">Badge de présentation personnel : il ne remplace pas le crachá officiel du Cadastur.</p>
+  </fieldset>
+</section>
+</main>
+<dialog id="dlg"><h2>Votre crachá est prêt</h2><p id="dTxt"></p><img id="dImg" alt="Crachá terminé"><button class="go" id="dOk">Fermer</button></dialog>
+<dialog id="ask"><h2>Supprimer ce crachá ?</h2><p>Il sera effacé de cet appareil.</p><div class="row"><button class="go" id="askY">Supprimer</button><button id="askN">Garder</button></div></dialog>
+<div id="msg" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), W=54, H=85.6, BL=2, KEY='studio-cracha.v1';
+const FONTS=[['Montserrat',800,500],['Poppins',700,500],['Oswald',600,400],['Nunito',900,600],['Playfair Display',800,500],['Raleway',800,500],['Bebas Neue',400,400],['Lobster',400,400],['Roboto Slab',800,400],['Archivo Narrow',700,500]];
+const PALS=[['#16332a','#2f9e44','#ffffff','#16332a'],['#350a07','#ee8938','#ffffff','#350a07'],['#0b3c8c','#ffc72c','#ffffff','#10203f'],['#111111','#e0b14a','#ffffff','#111111'],['#b3202a','#ffd9a0','#fffaf3','#3b0d10'],['#0e7c86','#ff6f59','#ffffff','#12343a'],['#f4c430','#0a5c36','#1b1b1b','#ffffff']];
+const MODELS=[['band','Bandeau'],['photo','Grande photo'],['side','Bande latérale']];
+const BASE={model:'band',size:'1',slot:true,zoom:1,px:0,py:0,shape:'round',name:'Anthony',role:'Guide de tourisme',place:'Visites des favelas',langs:'Français · Português',cad:'',valid:'',brand:'Rio de Janeiro',tag:'Guide',foot:'',qr:'',font:'Montserrat',ns:1,ts:1,caps:false,c1:'#16332a',c2:'#2f9e44',c3:'#ffffff',c4:'#16332a',pdf:'a4',photo:'',logo:''};
+const TXT=['name','role','place','langs','cad','valid','brand','tag','foot','qr'];
+let db={list:[{...BASE}],cur:0}, undo=[], lastPush=0, box=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.list&&o.list.length)db={list:o.list.map(x=>({...BASE,...x})),cur:Math.min(o.cur|0,o.list.length-1)}}catch(e){}
+const S=()=>db.list[db.cur];
+
+/* ---------- Dessin : unités = millimètres d'une carte de 54 mm de large ---------- */
+const imgs=new Map();
+function image(u){if(!u)return null;let i=imgs.get(u);if(!i){i=new Image();i.onload=()=>paint();i.src=u;imgs.set(u,i)}return i.complete&&i.naturalWidth?i:null}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=h=>{const[r,g,b]=rgb(h).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const on=h=>lum(h)>.36?'#141414':'#ffffff';
+const rgba=(h,a)=>`rgba(${rgb(h)},${a})`;
+function draw(x,s){
+  const f=FONTS.find(q=>q[0]===s.font)||FONTS[0], T=+s.ts;
+  const font=(z,b)=>`${b?f[1]:f[2]} ${z}px "${f[0]}",Arial,sans-serif`;
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+  const fit=(t,z,b,w)=>{x.font=font(z,b);const m=x.measureText(t).width;return m>w?z*w/m:z};
+  const text=(t,a,b,z,bold,c,al,w)=>{z=fit(t,z,bold,w);x.font=font(z,bold);x.fillStyle=c;x.textAlign=al;x.textBaseline='middle';x.fillText(t,a,b)};
+  const E=BL+1, m=s.model;
+  rect(-E,-E,W+2*E,H+2*E,s.c3);
+  const footH=s.foot?6:0, top=s.slot?10.5:4;
+  // Bandeaux et zones de texte
+  let P, zone, al='center', tx=W/2, tw=W-8, ink=s.c4, bgText=s.c3;
+  if(m==='band'){rect(-E,-E,W+2*E,E+(s.slot?28:23),s.c1);P=[W/2-13,s.slot?20:15,26,26];zone=[P[1]+28,H-footH-2.5]}
+  else if(m==='photo'){P=[-E,-E,W+2*E,E+45];rect(-E,45,W+2*E,H-45+E,s.c1);ink=bgText=null;zone=[48.5,H-footH-2.5]}
+  else{rect(-E,-E,E+6,H+2*E,s.c1);P=[11,top+10,27,27];al='left';tx=11;tw=W-15;zone=[P[1]+29.5,H-footH-2.5]}
+  if(m==='photo'){ink=on(s.c1);bgText=s.c1}
+  // Photo
+  const im=image(s.photo), r=m==='photo'?0:s.shape==='round'?P[2]/2:s.shape==='soft'?4:0;
+  if(m!=='photo'){rr(P[0]-1,P[1]-1,P[2]+2,P[3]+2,r?r+1:0);x.fillStyle=m==='band'?s.c3:s.c2;x.fill()}
+  x.save();rr(...P,r);x.clip();
+  if(im){const k=Math.max(P[2]/im.naturalWidth,P[3]/im.naturalHeight)*s.zoom,w=im.naturalWidth*k,h=im.naturalHeight*k;
+    rect(...P,'#fff');x.drawImage(im,P[0]+(P[2]-w)/2+s.px*(w-P[2])/2,P[1]+(P[3]-h)/2+s.py*(h-P[3])/2,w,h);box={P,w,h}}
+  else{box=null;rect(...P,'#fff');rect(...P,rgba(s.c2,.28));const ini=s.name.trim().split(/\s+/).map(q=>q[0]||'').slice(0,2).join('').toUpperCase();
+    x.font=font(m==='photo'?20:10,true);x.fillStyle=lum(s.c1)>.5?'#222':s.c1;x.textAlign='center';x.textBaseline='middle';x.fillText(ini,P[0]+P[2]/2,P[1]+P[3]/2+(m==='photo'?4:.5))}
+  x.restore();
+  // Marque, logo, étiquette
+  const lg=image(s.logo), by=top+3.2, left=m==='side'?11:4.5, topInk=m==='band'?on(s.c1):s.c4;
+  let tagW=0;
+  if(s.tag){const z=2.5*T;x.font=font(z,true);tagW=Math.min(x.measureText(s.tag).width+4,24);
+    const tyy=m==='photo'?45:by, tXx=W-4-tagW;rr(tXx,tyy-2.4,tagW,4.8,2.4);x.fillStyle=s.c2;x.fill();text(s.tag,tXx+tagW/2,tyy+.15,z,true,on(s.c2),'center',tagW-3)}
+  const room=W-left-4-(m==='photo'?0:tagW+(tagW?2:0));
+  let bx=left, lw=0, lh=0;
+  if(lg){const k=Math.min(8/lg.naturalHeight,Math.min(20,room)/lg.naturalWidth);lw=lg.naturalWidth*k;lh=lg.naturalHeight*k}
+  let bz=4.1*T, bw=0; const bRoom=room-(lw?lw+1.5:0);
+  if(s.brand&&bRoom>6){bz=fit(s.brand,bz,true,bRoom);x.font=font(bz,true);bw=x.measureText(s.brand).width}
+  if(m==='photo'&&(lw||bw)){rr(left-1.5,by-4.6,lw+(lw&&bw?1.5:0)+bw+3,9.2,2);x.fillStyle=s.c1;x.fill()}
+  if(lg){x.drawImage(lg,bx,by-lh/2,lw,lh);bx+=lw+1.5}
+  if(bw)text(s.brand,bx,by+.2,bz,true,m==='photo'?on(s.c1):topInk,'left',bRoom);
+  // Textes empilés dans la zone, réduits ensemble s'ils ne tiennent pas
+  const nm=(s.caps?s.name.toUpperCase():s.name).trim(), it=[];
+  if(nm){let z=6.2*s.ns;x.font=font(z,true);let ls=[nm];
+    if(x.measureText(nm).width>tw&&nm.includes(' ')){const q=nm.split(/\s+/);let b=null;for(let i=1;i<q.length;i++){const a=[q.slice(0,i).join(' '),q.slice(i).join(' ')],w=Math.max(...a.map(t=>x.measureText(t).width));if(!b||w<b.w)b={a,w}}ls=b.a}
+    z=Math.min(...ls.map(t=>fit(t,z,true,tw)));ls.forEach((t,i)=>it.push({t,z,b:true,h:z*1.06,g:i?0:0}))}
+  if(s.role)it.push({t:s.role,z:3.3*T,b:true,h:3.9*T,g:1.2,c:'role'});
+  if(s.place)it.push({t:s.place,z:2.8*T,h:3.5*T,g:.5});
+  let qr=null;
+  if(s.qr.trim()&&window.qrcode){try{qr=qrcode(0,'M');qr.addData(unescape(encodeURIComponent(s.qr.trim())));qr.make()}catch(e){qr=null}}
+  const det=[];
+  if(s.langs)det.push({t:s.langs,z:2.7*T,h:3.6*T,g:.5});
+  if(s.cad)det.push({t:(qr?'':'Cadastur ')+s.cad,z:(qr?3:3.2)*T,b:true,h:6*T,g:1.4,pill:!qr,lab:qr?'Cadastur':''});
+  if(s.valid)det.push({t:'Valable jusqu’au '+s.valid,z:2.4*T,h:3.2*T,g:1});
+  if(qr)it.push({qr,h:15.5,g:2.2});else it.push(...det);
+  const need=it.reduce((a,q,i)=>a+q.h+(i?q.g:0),0), av=zone[1]-zone[0], k=Math.min(1,av/need);
+  let y=zone[0]+Math.max(0,(av-need*k)*(m==='side'?.3:.42));
+  const accent=Math.abs(lum(s.c2)-lum(bgText))>.16?s.c2:ink;
+  it.forEach((q,i)=>{if(i)y+=q.g*k;const h=q.h*k,c=y+h/2;
+    if(q.qr){const n=q.qr.getModuleCount(),row=det.length?22:0,qx=al==='left'?tx:(W-(h+(row?2.5+row:0)))/2,u=(h-1.6)/n;
+      rr(qx,y,h,h,1.2);x.fillStyle='#fff';x.fill();x.fillStyle='#111';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.qr.isDark(a,b))x.fillRect(qx+.8+b*u,y+.8+a*u,u*1.02,u*1.02);
+      const rows=[];det.forEach(d=>{if(d.lab)rows.push({t:d.lab,z:2.2*T,h:2.9*T});rows.push({...d,h:3.8*T})});
+      const kk=Math.min(k,h/rows.reduce((a,d)=>a+d.h,.01));let yy=y+(h-rows.reduce((a,d)=>a+d.h,0)*kk)/2;
+      rows.forEach(d=>{text(d.t,qx+h+2.5,yy+d.h*kk/2,d.z*kk,d.b,ink,'left',Math.min(22,W-4-(qx+h+2.5)));yy+=d.h*kk})}
+    else if(q.pill){const z=fit(q.t,q.z*k,true,tw-6);x.font=font(z,true);const w=x.measureText(q.t).width+6;rr(al==='left'?tx:(W-w)/2,y,w,h,1.6);x.fillStyle=rgba(s.c2,.2);x.fill();text(q.t,al==='left'?tx+3:W/2,c+.15,z,true,ink,'center'===al?'center':'left',tw)}
+    else text(q.t,tx,c,q.z*k,q.b,q.c==='role'?accent:ink,al,tw);
+    y+=h});
+  if(s.foot){const a=m==='side'?6:-E;rect(a,H-footH,W+E-a,footH+E,s.c2);text(s.foot,(Math.max(0,a)+W)/2,H-footH/2+.1,3*T,true,on(s.c2),'center',W-Math.max(0,a)-6)}
+  if(s.slot){rr((W-13)/2,4,13,3,1.5);x.fillStyle='#fff';x.fill();x.lineWidth=.15;x.strokeStyle='#8a8a8a';x.stroke()}
+}
+function render(k,bleed){const c=document.createElement('canvas');c.width=Math.round((W+2*bleed)*k);c.height=Math.round((H+2*bleed)*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.scale(k,k);x.translate(bleed,bleed);draw(x,S());return c}
+let raf=0;
+function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const cv=$('cv'),k=16;cv.width=W*k;cv.height=Math.round(H*k);const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.scale(k,k);draw(x,S());cv.classList.toggle('grab',!!box);$('tip').textContent=box?'Glissez la photo sur l’aperçu pour la recadrer.':'Choisissez une photo pour remplacer les initiales.';$('strap').style.background=S().c1})}
+const loadFont=async()=>{const f=FONTS.find(q=>q[0]===S().font)||FONTS[0];try{await Promise.all([f[1],f[2]].map(w=>document.fonts.load(`${w} 20px "${f[0]}"`,'Aéãç')))}catch(e){}paint()};
+
+/* ---------- État et champs ---------- */
+let sv=0;
+const store=()=>{clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){say('Mémoire pleine : enregistrez votre badge et supprimez-en un ancien.')}},250)};
+function keep(force){const t=Date.now();if(force||t-lastPush>700){undo.push({list:db.list.map(q=>({...q})),cur:db.cur});if(undo.length>40)undo.shift()}lastPush=t;$('bUndo').disabled=false}
+function set(o,force){keep(force);Object.assign(S(),o);sync();store()}
+const F=['size','zoom','shape',...TXT,'ns','ts','c1','c2','c3','c4','pdf'], C=['slot','caps'];
+function sync(){const s=S();
+  F.forEach(k=>{const e=$('f-'+k);if(e.value!==String(s[k]))e.value=s[k]});C.forEach(k=>$('f-'+k).checked=s[k]);
+  document.querySelectorAll('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.model));
+  document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.font));
+  $('list').replaceChildren(...db.list.map((q,i)=>new Option(`${i+1}. ${q.name||'Sans nom'}`,i,false,i===db.cur)));
+  $('shapeBox').hidden=s.model==='photo';$('xPhoto').disabled=!s.photo;$('xLogo').disabled=!s.logo;$('f-zoom').disabled=!s.photo;paint()}
+$('models').innerHTML=MODELS.map(m=>`<button data-v="${m[0]}">${m[1]}</button>`).join('');
+$('fonts').innerHTML=FONTS.map(f=>`<button data-v="${f[0]}" style="font-family:'${f[0]}';font-weight:${f[1]}">${f[0]}</button>`).join('');
+$('pals').innerHTML=PALS.map((p,i)=>`<button data-i="${i}" aria-label="Palette ${i+1}">${p.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+$('models').onclick=e=>{const b=e.target.closest('button');if(b)set({model:b.dataset.v},1)};
+$('fonts').onclick=e=>{const b=e.target.closest('button');if(b){set({font:b.dataset.v},1);loadFont()}};
+$('pals').onclick=e=>{const b=e.target.closest('button');if(b){const p=PALS[b.dataset.i];set({c1:p[0],c2:p[1],c3:p[2],c4:p[3]},1)}};
+F.forEach(k=>$('f-'+k).addEventListener('input',e=>set({[k]:['zoom','ns','ts'].includes(k)?+e.target.value:e.target.value})));
+C.forEach(k=>$('f-'+k).addEventListener('change',e=>set({[k]:e.target.checked},1)));
+$('list').onchange=e=>{db.cur=+e.target.value;sync();loadFont();store()};
+const add=o=>{keep(1);db.list.push(o);db.cur=db.list.length-1;sync();loadFont();store()};
+$('bNew').onclick=()=>{add({...BASE,name:'',brand:'',place:'',langs:''});$('f-name').focus()};
+$('bDup').onclick=()=>{add({...S()});say('Copie créée.')};
+$('bDel').onclick=()=>$('ask').showModal();$('askN').onclick=()=>$('ask').close();
+$('askY').onclick=()=>{$('ask').close();keep(1);db.list.splice(db.cur,1);if(!db.list.length)db.list.push({...BASE,name:'',brand:'',place:'',langs:''});db.cur=Math.max(0,db.cur-1);sync();loadFont();store()};
+$('bUndo').onclick=()=>{const u=undo.pop();if(u){db=u;lastPush=0;sync();loadFont();store()}$('bUndo').disabled=!undo.length};
+let mt=0;function say(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,4500)}
+
+/* ---------- Images ---------- */
+function pick(inp,key,max,type){$(inp).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    set({[key]:c.toDataURL(type,.9),...(key==='photo'?{zoom:1,px:0,py:0}:{})},1)};
+  i.onerror=()=>say('Cette image ne s’ouvre pas. Essayez un fichier JPEG ou PNG.');i.src=u}}
+pick('fPhoto','photo',1400,'image/jpeg');pick('fLogo','logo',700,'image/png');
+$('bPhoto').onclick=()=>$('fPhoto').click();$('bLogo').onclick=()=>$('fLogo').click();
+$('xPhoto').onclick=()=>set({photo:''},1);$('xLogo').onclick=()=>set({logo:''},1);
+let dr=null;const cv=$('cv');
+cv.onpointerdown=e=>{if(!box)return;const r=cv.getBoundingClientRect(),k=W/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,P=box.P;if(x<P[0]||y<P[1]||x>P[0]+P[2]||y>P[1]+P[3])return;keep(1);dr={x:e.clientX,y:e.clientY,k,px:S().px,py:S().py,b:box};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const c=v=>Math.max(-1,Math.min(1,v)),rx=(dr.b.w-dr.b.P[2])/2,ry=(dr.b.h-dr.b.P[3])/2;if(rx>.01)S().px=c(dr.px+(e.clientX-dr.x)*dr.k/rx);if(ry>.01)S().py=c(dr.py+(e.clientY-dr.y)*dr.k/ry);paint()};
+cv.onpointerup=cv.onpointercancel=()=>{if(dr){dr=null;store()}};
+
+/* ---------- Exports ---------- */
+const DPI=600;
+function jpegBytes(c,dpi){const b=atob(c.toDataURL('image/jpeg',.94).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  if(u[6]===0x4a&&u[7]===0x46){u[13]=1;u[14]=u[16]=dpi>>8;u[15]=u[17]=dpi&255}return u}
+function pdfBytes(jpg,w,h,scale,mode){const mm=72/25.4,cw=W*scale,ch=H*scale,b=BL*scale,iw=cw+2*b,ih=ch+2*b,A4=mode==='a4',PW=A4?210:iw,PH=A4?297:ih,x0=(PW-iw)/2,y0=(PH-ih)/2,n=v=>(v*mm).toFixed(3);
+  let c=`q ${n(iw)} 0 0 ${n(ih)} ${n(x0)} ${n(y0)} cm /I0 Do Q\n`;
+  if(A4){const l=x0+b,r=l+cw,d=y0+b,t=d+ch,g=b+1,e=b+6;c+='0.25 w 0 G\n';for(const X of[l,r])c+=`${n(X)} ${n(t+g)} m ${n(X)} ${n(t+e)} l S ${n(X)} ${n(d-g)} m ${n(X)} ${n(d-e)} l S\n`;for(const Y of[d,t])c+=`${n(l-g)} ${n(Y)} m ${n(l-e)} ${n(Y)} l S ${n(r+g)} ${n(Y)} m ${n(r+e)} ${n(Y)} l S\n`;
+    c+=`BT /F1 9 Tf 0.35 g ${n(PW/2-52)} ${n(d-e-8)} Td (Imprimer \xe0 100 %, puis couper sur les traits : ${cw.toFixed(1).replace('.',',')} \xd7 ${ch.toFixed(1).replace('.',',')} mm) Tj ET\n`}
+  const by=s=>Uint8Array.from(s,q=>q.charCodeAt(0)&255),parts=[],pos=[];let len=0;const put=p=>{const u=typeof p==='string'?by(p):p;parts.push(u);len+=u.length},obj=(hd,st)=>{pos.push(len);put(`${pos.length} 0 obj\n${hd}\n`);if(st){put('stream\n');put(st);put('\nendstream\n')}put('endobj\n')};
+  put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');obj('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>');obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(PW)} ${n(PH)}] /TrimBox [${n(x0+b)} ${n(y0+b)} ${n(x0+b+cw)} ${n(y0+b+ch)}] /Contents 4 0 R /Resources << /XObject << /I0 5 0 R >> /Font << /F1 6 0 R >> >> >>`);
+  obj(`<< /Length ${c.length} >>`,by(c));obj(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const x=len;put(`xref\n0 ${pos.length+1}\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${pos.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);return parts}
+const slug=()=>('cracha-'+(S().name||'badge')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+const inClaude=!!(window.claude&&window.claude.use);let dl=null;if(inClaude)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
+const show=(u,t)=>{$('dImg').src=u;$('dTxt').textContent=t;$('dlg').showModal()};$('dOk').onclick=()=>$('dlg').close();
+async function deliver(blob,name){
+  if(inClaude){if(dl){try{await dl.save({filename:name,data:blob});say('Fichier enregistré.')}catch(e){say('Enregistrement annulé.')}return}
+    show(render(16,0).toDataURL('image/jpeg',.92),'Cette page ne peut pas envoyer de fichier ici. Appui long ou clic droit sur l’image pour l’enregistrer.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Fichier enregistré dans vos téléchargements.')}
+async function out(kind){const bs=[$('bPdf'),$('bJpg')];bs.forEach(b=>b.disabled=true);
+  try{await loadFont();for(const u of[S().photo,S().logo])if(u){image(u);await imgs.get(u).decode().catch(()=>{})}
+    const sc=+S().size,k=DPI/25.4*(sc>1?1:1);
+    if(kind==='jpg'){const c=render(k,0);await deliver(new Blob([jpegBytes(c,Math.round(DPI/sc))],{type:'image/jpeg'}),slug()+'.jpg')}
+    else{const c=render(k,BL);await deliver(new Blob(pdfBytes(jpegBytes(c,DPI),c.width,c.height,sc,S().pdf),{type:'application/pdf'}),slug()+'.pdf')}
+  }catch(e){console.error(e);say('L’export a échoué. Rechargez la page et réessayez.')}finally{bs.forEach(b=>b.disabled=false)}}
+$('bPdf').onclick=()=>out('pdf');$('bJpg').onclick=()=>out('jpg');
+sync();loadFont();
+}
+</script>
+</body>
+</html>
