@@ -99,6 +99,7 @@ dialog h2{margin:0;font-size:22px;line-height:1.2}
     <div class="row pick models" id="models"></div>
     <div class="g"><label>Format<select id="f-size"><option value="1">Carte standard, 54 × 85,6 mm</option><option value="1.6">Grand badge, 86,4 × 137 mm</option></select></label>
     <label id="motBox">Motif du fond<select id="f-motif"><option value="rio">Montagnes de Rio</option><option value="wave">Vagues de Copacabana</option><option value="line">Lignes fines</option><option value="none">Aucun</option></select></label>
+    <label class="ck" id="plateBox"><input type="checkbox" id="f-plate">Logos sur plaque blanche</label>
     <label class="ck"><input type="checkbox" id="f-slot">Marquer le trou du cordon</label></div>
   </fieldset>
 
@@ -127,7 +128,8 @@ dialog h2{margin:0;font-size:22px;line-height:1.2}
       <label class="w">Bas du badge (site, Instagram ou téléphone)<input type="text" id="f-foot" maxlength="48"></label>
       <label class="w">QR code : lien à ouvrir (facultatif)<input type="text" id="f-qr" maxlength="200" placeholder="https://… ou https://wa.me/5521…"></label>
     </div>
-    <p class="note">Un champ vide n’apparaît pas sur le badge.</p>
+    <p style="margin:14px 0 6px;font-size:14px;font-weight:600">Drapeaux des langues</p><div class="row pick" id="flags"></div>
+    <p class="note">Les drapeaux remplacent le texte « Langues » sur les cinq premiers modèles. Un champ vide n’apparaît pas sur le badge.</p>
   </fieldset>
 
   <fieldset><legend>Police</legend>
@@ -157,10 +159,11 @@ dialog h2{margin:0;font-size:22px;line-height:1.2}
 {
 const $=i=>document.getElementById(i), W=54, H=85.6, BL=2, KEY='studio-cracha.v1';
 const FONTS=[['Manrope',800,500],['Sora',700,400],['Barlow',700,500],['Montserrat',800,500],['Poppins',700,500],['Oswald',600,400],['Nunito',900,600],['Playfair Display',800,500],['Raleway',800,500],['Bebas Neue',400,400],['Lobster',400,400],['Roboto Slab',800,400],['Archivo Narrow',700,500]];
-const PALS=[['#1f8f73','#ffb347','#ffffff','#15211d'],['#16332a','#2f9e44','#ffffff','#16332a'],['#350a07','#ee8938','#ffffff','#350a07'],['#0b3c8c','#ffc72c','#ffffff','#10203f'],['#111111','#e0b14a','#ffffff','#111111'],['#b3202a','#ffd9a0','#fffaf3','#3b0d10'],['#0e7c86','#ff6f59','#ffffff','#12343a'],['#f4c430','#0a5c36','#1b1b1b','#ffffff']];
-const MODELS=[['horiz','Horizon'],['sign','Signature'],['prest','Prestige'],['cred','Accréditation'],['band','Bandeau'],['photo','Grande photo'],['side','Bande latérale']];
-const BASE={model:'horiz',motif:'rio',lang:'fr',size:'1',slot:true,zoom:1,px:0,py:0,shape:'round',name:'Anthony',role:'Guide de tourisme',place:'Visites des favelas',langs:'Français · Português',cad:'',valid:'',brand:'Rio de Janeiro',tag:'Guide',foot:'',qr:'',font:'Manrope',ns:1,ts:1,caps:false,c1:'#1f8f73',c2:'#ffb347',c3:'#ffffff',c4:'#15211d',pdf:'a4',photo:'',logo:'',logo2:'',agency:'',phone:'',mail:''};
-const PRO=['horiz','sign','prest','cred'];
+const PALS=[['#ffbd59','#25997e','#ffffff','#15211d'],['#1f8f73','#ffb347','#ffffff','#15211d'],['#16332a','#2f9e44','#ffffff','#16332a'],['#350a07','#ee8938','#ffffff','#350a07'],['#0b3c8c','#ffc72c','#ffffff','#10203f'],['#111111','#e0b14a','#ffffff','#111111'],['#b3202a','#ffd9a0','#fffaf3','#3b0d10'],['#0e7c86','#ff6f59','#ffffff','#12343a'],['#f4c430','#0a5c36','#1b1b1b','#ffffff']];
+const MODELS=[['pano','Panorama'],['horiz','Horizon'],['sign','Signature'],['prest','Prestige'],['cred','Accréditation'],['band','Bandeau'],['photo','Grande photo'],['side','Bande latérale']];
+const BASE={model:'pano',flags:'fr,br',plate:true,motif:'rio',lang:'fr',size:'1',slot:true,zoom:1,px:0,py:0,shape:'round',name:'Anthony',role:'Guide de tourisme',place:'Visites des favelas',langs:'Français · Português',cad:'',valid:'',brand:'Rio de Janeiro',tag:'Guide',foot:'',qr:'',font:'Manrope',ns:1,ts:1,caps:false,c1:'#ffbd59',c2:'#25997e',c3:'#ffffff',c4:'#15211d',pdf:'a4',photo:'',logo:'',logo2:'',agency:'',phone:'',mail:''};
+const FLAGS={fr:'Français',br:'Portugais (Brésil)',es:'Espagnol',gb:'Anglais',it:'Italien',de:'Allemand',pt:'Portugais (Portugal)'};
+const PRO=['pano','horiz','sign','prest','cred'];
 const LAB={fr:['Spécialité','Langues','Cadastur','Valable jusqu’au','Agence','Téléphone','E-mail'],pt:['Especialidade','Idiomas','Cadastur','Válido até','Agência','Telefone','E-mail'],en:['Speciality','Languages','Cadastur','Valid until','Agency','Phone','E-mail']};
 const TXT=['agency','phone','mail','name','role','place','langs','cad','valid','brand','tag','foot','qr'];
 let db={list:[{...BASE}],cur:0}, undo=[], lastPush=0, box=null;
@@ -243,6 +246,17 @@ function draw(x,s){
   if(s.foot){const a=m==='side'?6:-E;rect(a,H-footH,W+E-a,footH+E,s.c2);text(s.foot,(Math.max(0,a)+W)/2,H-footH/2+.1,3*T,true,on(s.c2),'center',W-Math.max(0,a)-6)}
   if(s.slot){rr((W-13)/2,4,13,3,1.5);x.fillStyle='#fff';x.fill();x.lineWidth=.15;x.strokeStyle='#8a8a8a';x.stroke()}
 }
+/* ---------- Drapeaux ---------- */
+function flag(x,k,a,b,h){const w=h*1.45,R=(c,i,j,u,v)=>{x.fillStyle=c;x.fillRect(a+i*w,b+j*h,u*w+.01,v*h+.01)};x.save();x.beginPath();x.roundRect(a,b,w,h,h*.14);x.clip();
+  if(k==='fr'){R('#0055a4',0,0,.334,1);R('#fff',.333,0,.334,1);R('#ef4135',.667,0,.333,1)}
+  else if(k==='it'){R('#009246',0,0,.334,1);R('#fff',.333,0,.334,1);R('#ce2b37',.667,0,.333,1)}
+  else if(k==='de'){R('#111',0,0,1,.334);R('#d00',0,.333,1,.334);R('#ffce00',0,.667,1,.333)}
+  else if(k==='es'){R('#c60b1e',0,0,1,1);R('#ffc400',0,.25,1,.5)}
+  else if(k==='pt'){R('#046a38',0,0,.4,1);R('#da291c',.4,0,.6,1);x.fillStyle='#ffe900';x.beginPath();x.arc(a+.4*w,b+h/2,h*.23,0,7);x.fill();x.fillStyle='#da291c';x.beginPath();x.arc(a+.4*w,b+h/2,h*.13,0,7);x.fill()}
+  else if(k==='br'){R('#009b3a',0,0,1,1);const c=a+w/2,d=b+h/2;x.fillStyle='#fedf00';x.beginPath();x.moveTo(a+w*.08,d);x.lineTo(c,b+h*.09);x.lineTo(a+w*.92,d);x.lineTo(c,b+h*.91);x.fill();x.fillStyle='#002776';x.beginPath();x.arc(c,d,h*.25,0,7);x.fill();x.save();x.clip();x.strokeStyle='#fff';x.lineWidth=h*.055;x.beginPath();x.arc(c-h*.1,d+h*.6,h*.62,0,7);x.stroke();x.restore()}
+  else if(k==='gb'){R('#012169',0,0,1,1);const L=(c,z,...q)=>{x.strokeStyle=c;x.lineWidth=z*h;x.beginPath();for(let i=0;i<q.length;i+=4){x.moveTo(a+q[i]*w,b+q[i+1]*h);x.lineTo(a+q[i+2]*w,b+q[i+3]*h)}x.stroke()};L('#fff',.2,0,0,1,1,0,1,1,0);L('#c8102e',.08,0,0,1,1,0,1,1,0);L('#fff',.33,.5,0,.5,1,0,.5,1,.5);L('#c8102e',.2,.5,0,.5,1,0,.5,1,.5)}
+  x.restore();x.beginPath();x.roundRect(a,b,w,h,h*.14);x.lineWidth=.1;x.strokeStyle='rgba(0,0,0,.3)';x.stroke();return w}
+function flagRow(x,s,a,b,h,w){const l=s.flags.split(',').filter(q=>FLAGS[q]),g=h*.28,t=l.length*h*1.45+(l.length-1)*g;if(t>w){const k=w/t;b+=h*(1-k)/2;h*=k}let q=a;l.forEach(c=>{q+=flag(x,c,q,b,h)+h*.28})}
 /* ---------- Modèles professionnels ---------- */
 const mix=(h,g,a)=>{const p=rgb(h),q=rgb(g);return '#'+p.map((v,i)=>Math.round(v+(q[i]-v)*a).toString(16).padStart(2,'0')).join('')};
 function motif(x,s,y0,y1,c,E){if(s.motif==='none')return;x.save();x.beginPath();x.rect(-E,y0,W+2*E,y1-y0);x.clip();
@@ -272,7 +286,7 @@ function pro(x,s,{f,T,font,rr,rect,fit,text,E,m}){
   const body=(y0,y1,bg,ink,w,gridW)=>{const nm=(s.caps?s.name.toUpperCase():s.name).trim().split(/\s+/),it=[],ac=read(s.c2,bg,ink),mu=mix(ink,bg,.36);
     if(nm[0]){const big=6.6*s.ns,rest=nm.slice(1).join(' ');it.push({k:'t',t:nm[0],z:fit(nm[0],big,true,w),b:true,c:ink,h:big*1.05});if(rest)it.push({k:'t',t:rest,z:fit(rest,big*.72,false,w),c:ink,h:big*.84})}
     if(s.role)it.push({k:'s',t:s.role.toUpperCase(),z:2.25*T,c:ac,h:3.4*T,g:1});
-    const L=LAB[s.lang]||LAB.fr,fl=[[L[0],s.place],[L[1],s.langs],[L[2],s.cad],[L[3],s.valid],[L[4],s.agency],[L[5],s.phone],[L[6],s.mail]].filter(q=>q[1]);
+    const L=LAB[s.lang]||LAB.fr,fl=[[L[0],s.place],s.flags?[L[1],' ',1]:[L[1],s.langs],[L[2],s.cad],[L[3],s.valid],[L[4],s.agency],[L[5],s.phone],[L[6],s.mail]].filter(q=>q[1]);
     if(fl.length){it.push({k:'l',h:.2,g:1.7});const col=(gridW-3)/2,vz=2.65*T;x.font=font(vz,true);const rows=[];let cur=null;
       const wide=fl.map(q=>x.measureText(q[1]).width>col*1.3);fl.forEach((q,i)=>{if(cur&&!wide[i]){cur.push(q);cur=null}else{const o=[q];o.full=wide[i];rows.push(o);cur=wide[i]?null:o}});
       rows.forEach((o,i)=>it.push({k:'g',o,h:5.7*T,g:i?.9:1.5,col,vz}))}
@@ -281,11 +295,32 @@ function pro(x,s,{f,T,font,rr,rect,fit,text,E,m}){
       if(q.k==='t')text(q.t,M,y+h/2,q.z*k,q.b,q.c,'left',w);
       else if(q.k==='s')spaced(q.t,M,y+h/2,q.z*k,true,q.c,.09,w);
       else if(q.k==='l')rect(M,y,gridW,.18,mix(ink,bg,.72));
-      else q.o.forEach((v,j)=>{const a=M+j*(q.col+3),cw=q.o.full?gridW:q.col;spaced(v[0].toUpperCase(),a,y+1.1*k*T,1.7*T*k,false,mu,.06,cw);text(v[1],a,y+3.95*k*T,q.vz*k,true,ink,'left',cw)});
+      else q.o.forEach((v,j)=>{const a=M+j*(q.col+3),cw=q.o.full?gridW:q.col;spaced(v[0].toUpperCase(),a,y+1.1*k*T,1.7*T*k,false,mu,.06,cw);v[2]?flagRow(x,s,a,y+2.35*k*T,3.1*k*T,cw):text(v[1],a,y+3.95*k*T,q.vz*k,true,ink,'left',cw)});
       y+=h})};
   const slot=()=>{if(s.slot){rr((W-13)/2,3.6,13,3,1.5);x.fillStyle='#fff';x.fill();x.lineWidth=.12;x.strokeStyle='#8a8a8a';x.stroke()}};
   const ink=seen(s.c4,s.c3)>=3?s.c4:on(s.c3);
-  if(m==='horiz'){
+  if(m==='pano'){
+    const c=W/2,lg=[image(s.logo),image(s.logo2)].filter(Boolean),fh=s.foot?6:4,fy=H-fh,t0=s.slot?7.7:3.4,L=LAB[s.lang]||LAB.fr;
+    const field=(R,A,B,l)=>{x.beginPath();x.moveTo(-E,-E);x.lineTo(W+E,-E);x.lineTo(W+E,R);x.bezierCurveTo(43,A,24,B,-E,l);x.closePath()};
+    field(33,45.5,42.5,45.6);x.fillStyle=s.c2;x.fill();field(20,41.5,39.5,45);x.fillStyle=grad(0,46,[0,mix(s.c1,'#ffffff',.12)],[1,mix(s.c1,s.c2,.04)]);x.fill();x.save();x.clip();motif(x,s,18,46,s.motif==='rio'?mix(s.c1,'#000000',.55):oc,E);x.restore();
+    // Logos puis marque en évidence
+    let by=t0;
+    if(lg.length){const ph=11.8,pw=lg.length>1?CW:26,px=(W-pw)/2,ih=ph-(s.plate?1.8:0);if(s.plate){x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=14;x.shadowOffsetY=4;rr(px,by,pw,ph,2.2);x.fillStyle='#fff';x.fill();x.restore()}
+      const bw=lg.length>1?19:pw-3;lg.forEach((g,i)=>{const cx=lg.length>1?(i?px+pw*.71:px+pw*.25):c,k=Math.min(ih/g.naturalHeight,(lg.length>1&&!i?16:lg.length>1?21:bw)/g.naturalWidth),w=g.naturalWidth*k,h=g.naturalHeight*k;x.drawImage(g,cx-w/2,by+ph/2-h/2,w,h)});by+=ph+.6}
+    const py=lg.length?(s.brand?28:23.5):t0+13,sz=lg.length?(s.brand?23:26):27;if(s.brand)text(s.brand.toUpperCase(),c,(by+py-.9)/2-.1,(lg.length?5.1:6)*T,true,seen(ink,s.c1)>=3?ink:oc,'center',CW);
+    const P=[c-sz/2,py,sz,sz];x.save();x.shadowColor='rgba(0,0,0,.26)';x.shadowBlur=26;x.shadowOffsetY=8;rr(P[0]-.9,P[1]-.9,sz+1.8,sz+1.8,4);x.fillStyle='#fff';x.fill();x.restore();photo(P,3.2);
+    // Nom, fonction en pastille, langues et contact, QR
+    const nm=(s.caps?s.name.toUpperCase():s.name).trim(),q=qrAt(null),mu=mix(ink,s.c3,.34),nz=5.8*s.ns,y0=py+sz+2.4,y1=fy-2;
+    const fl=[s.flags?[L[1],' ',1]:[L[1],s.langs],[L[5],s.phone],[L[4],s.agency],[L[6],s.mail],[L[0],s.place],[L[2],s.cad],[L[3],s.valid]].filter(v=>v[1]);
+    const qz=13,lw=q?CW-qz-2.5:CW,vz=3*T,rh=6*T,rows=[],col=(CW-3)/2;x.font=font(vz,true);const side=q?fl.slice(0,2):[],rest=q?fl.slice(2):fl;side.forEach(v=>rows.push({o:[v],w:lw}));
+    let cur=null;rest.forEach(v=>{const big=x.measureText(v[1]).width>col*1.35;if(cur&&!big){cur.o.push(v);cur=null}else{const o={o:[v],w:big?CW:col};rows.push(o);cur=big?null:o}});
+    const ex=q?Math.max(0,qz-side.length*(rh+.8)):0,need=(nm?nz*1.05:0)+(s.role?5.4*T+.8:0)+(rows.length||q?2:0)+rows.length*(rh+.8)+ex,k=Math.min(1,(y1-y0)/need);let y=y0+Math.max(0,(y1-y0-need*k)*.4);
+    if(nm){text(nm,c,y+nz*k*.5,nz*k,true,ink,'center',CW);y+=nz*1.05*k}
+    if(s.role){const t=s.role.toUpperCase(),z=2.6*T*k,l=Math.min(spw(t,z,true,.1),CW-6),h=5*T*k;y+=.8*k;rr(c-l/2-3,y,l+6,h,h/2);x.fillStyle=s.c2;x.fill();spaced(t,c-l/2,y+h/2+.1,z,true,on(s.c2),.1,CW-6);y+=5.4*T*k}
+    if(rows.length||q){y+=2*k;const ys=y;rows.forEach((o,i)=>{if(q&&i===side.length)y=Math.max(y,ys+(qz+.8)*k);o.o.forEach((v,j)=>{const a=M+j*(col+3);spaced(v[0].toUpperCase(),a,y+1*k*T,1.7*T*k,false,mu,.06,o.w);v[2]?flagRow(x,s,a,y+2.3*k*T,3.7*k*T,o.w):text(v[1],a,y+4.1*k*T,vz*k,true,ink,'left',o.w)});y+=(rh+.8)*k});
+      if(q)qrAt(W-M-qz*k+.4,ys-.4,qz*k)}
+    rect(-E,fy,W+2*E,H-fy+E,s.c2);rect(-E,fy-.8,W+2*E,.85,s.c1);if(s.foot)text(s.foot,c,(fy+H)/2+.1,2.8*T,true,on(s.c2),'center',CW)}
+  else if(m==='horiz'){
     const c=W/2,lg=[image(s.logo),image(s.logo2)].filter(Boolean),fy=H-6,t0=s.slot?8:3,t1=20.6;
     const curve=(R,A,B,L,q)=>{x.beginPath();x.moveTo(-E,22);x.lineTo(W+E,22);x.lineTo(W+E,R);x.bezierCurveTo(42,A,24,B,-E,L);x.closePath();x.fillStyle=q;x.fill()};
     rect(-E,22,W+2*E,1,s.c3);curve(38.5,46.5,45.5,47.2,s.c2);curve(30,42.5,43,45,grad(22,46,[0,s.c1],[1,mix(s.c1,'#000000',.16)]));
@@ -295,7 +330,7 @@ function pro(x,s,{f,T,font,rr,rect,fit,text,E,m}){
     const P=[c-12.5,24.6,25,25];x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=26;x.shadowOffsetY=8;rr(P[0]-.9,P[1]-.9,P[2]+1.8,P[3]+1.8,4);x.fillStyle='#fff';x.fill();x.restore();photo(P,3.2);
     // Nom centré, puis coordonnées à gauche et QR à droite
     const nm=(s.caps?s.name.toUpperCase():s.name).trim(),q=qrAt(null),L=LAB[s.lang]||LAB.fr,ac=read(s.c1,s.c3,ink),mu=mix(ink,s.c3,.36);
-    const y0=52.4,y1=fy-3,fl=[[L[4],s.agency],[L[5],s.phone],[L[6],s.mail],[L[0],s.place],[L[1],s.langs],[L[2],s.cad],[L[3],s.valid]].filter(v=>v[1]);
+    const y0=52.4,y1=fy-3,fl=[[L[4],s.agency],[L[5],s.phone],[L[6],s.mail],[L[0],s.place],s.flags?[L[1],' ',1]:[L[1],s.langs],[L[2],s.cad],[L[3],s.valid]].filter(v=>v[1]);
     const nz=5.4*s.ns,qz=12.6,lw=q?CW-qz-2.5:CW,vz=2.6*T,rh=5.4*T,rows=[];x.font=font(vz,true);
     const side=q?fl.filter(v=>v[1]!==s.mail).slice(0,2):[],rest=fl.filter(v=>!side.includes(v));side.forEach(v=>rows.push({o:[v],w:lw,side:1}));
     const col=(CW-3)/2;let cur=null;rest.forEach(v=>{const big=x.measureText(v[1]).width>col*1.3;if(cur&&!big){cur.o.push(v);cur=null}else{const o={o:[v],w:big?CW:col};rows.push(o);cur=big?null:o}});
@@ -303,7 +338,7 @@ function pro(x,s,{f,T,font,rr,rect,fit,text,E,m}){
     if(nm){text(nm,c,y+nz*k*.52,nz*k,true,ink,'center',CW);y+=nz*1.05*k}
     if(s.role){const t=s.role.toUpperCase(),z=2.3*T*k,l=Math.min(spw(t,z,true,.12),CW);y+=.6*k;spaced(t,c-l/2,y+1.65*T*k,z,true,ac,.12,CW);y+=3.3*T*k}
     if(rows.length||q){y+=1.3*k;rect(M,y,CW,.18,mix(ink,s.c3,.74));y+=1.6*k;const ys=y;
-      rows.forEach((o,i)=>{if(q&&i===side.length&&y<ys+qz*k)y=ys+qz*k+.7*k;o.o.forEach((v,j)=>{const a=M+j*(col+3);spaced(v[0].toUpperCase(),a,y+1*k*T,1.65*T*k,false,mu,.06,o.w);text(v[1],a,y+3.7*k*T,vz*k,true,ink,'left',o.w)});y+=(rh+.7)*k});
+      rows.forEach((o,i)=>{if(q&&i===side.length&&y<ys+qz*k)y=ys+qz*k+.7*k;o.o.forEach((v,j)=>{const a=M+j*(col+3);spaced(v[0].toUpperCase(),a,y+1*k*T,1.65*T*k,false,mu,.06,o.w);v[2]?flagRow(x,s,a,y+2.2*k*T,3*k*T,o.w):text(v[1],a,y+3.7*k*T,vz*k,true,ink,'left',o.w)});y+=(rh+.7)*k});
       if(q)qrAt(W-M-qz*k+.5,ys-.3,qz*k)}
     rect(-E,fy-.8,W+2*E,.9,s.c2);rect(-E,fy,W+2*E,H-fy+E,s.c1);const ft=s.foot||(lg.length?s.brand:'');if(ft)text(ft,c,(fy+H)/2+.1,2.8*T,true,oc,'center',CW)}
   else if(m==='sign'){
@@ -336,17 +371,19 @@ let sv=0;
 const store=()=>{clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){say('Mémoire pleine : enregistrez votre badge et supprimez-en un ancien.')}},250)};
 function keep(force){const t=Date.now();if(force||t-lastPush>700){undo.push({list:db.list.map(q=>({...q})),cur:db.cur});if(undo.length>40)undo.shift()}lastPush=t;$('bUndo').disabled=false}
 function set(o,force){keep(force);Object.assign(S(),o);sync();store()}
-const F=['motif','lang','size','zoom','shape',...TXT,'ns','ts','c1','c2','c3','c4','pdf'], C=['slot','caps'];
+const F=['motif','lang','size','zoom','shape',...TXT,'ns','ts','c1','c2','c3','c4','pdf'], C=['slot','caps','plate'];
 function sync(){const s=S();
   F.forEach(k=>{const e=$('f-'+k);if(e.value!==String(s[k]))e.value=s[k]});C.forEach(k=>$('f-'+k).checked=s[k]);
   document.querySelectorAll('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.model));
   document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.font));
   $('list').replaceChildren(...db.list.map((q,i)=>new Option(`${i+1}. ${q.name||'Sans nom'}`,i,false,i===db.cur)));
-  $('shapeBox').hidden=!['band','side'].includes(s.model);$('motBox').hidden=!PRO.includes(s.model);$('xPhoto').disabled=!s.photo;$('xLogo').disabled=!s.logo;$('xLogo2').disabled=!s.logo2;$('xPhoto').hidden=!s.photo;$('xLogo').hidden=!s.logo;$('xLogo2').hidden=!s.logo2;$('f-zoom').disabled=!s.photo;paint()}
+  $('shapeBox').hidden=!['band','side'].includes(s.model);$('plateBox').hidden=s.model!=='pano';document.querySelectorAll('#flags button').forEach(b=>b.setAttribute('aria-pressed',s.flags.split(',').includes(b.dataset.v)));$('motBox').hidden=!PRO.includes(s.model);$('xPhoto').disabled=!s.photo;$('xLogo').disabled=!s.logo;$('xLogo2').disabled=!s.logo2;$('xPhoto').hidden=!s.photo;$('xLogo').hidden=!s.logo;$('xLogo2').hidden=!s.logo2;$('f-zoom').disabled=!s.photo;paint()}
 $('models').innerHTML=MODELS.map(m=>`<button data-v="${m[0]}"><canvas width="216" height="342"></canvas>${m[1]}</button>`).join('');
 let tt=0;function thumbs(){clearTimeout(tt);tt=setTimeout(()=>{document.querySelectorAll('#models button').forEach(b=>{const x=b.firstChild.getContext('2d');x.setTransform(4,0,0,4,0,0);const o=box;draw(x,{...S(),model:b.dataset.v});box=o})},120)}
 $('fonts').innerHTML=FONTS.map(f=>`<button data-v="${f[0]}" style="font-family:'${f[0]}';font-weight:${f[1]}">${f[0]}</button>`).join('');
 $('pals').innerHTML=PALS.map((p,i)=>`<button data-i="${i}" aria-label="Palette ${i+1}">${p.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+$('flags').innerHTML=Object.entries(FLAGS).map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');
+$('flags').onclick=e=>{const b=e.target.closest('button');if(b){const a=S().flags.split(',').filter(Boolean),i=a.indexOf(b.dataset.v);i<0?a.push(b.dataset.v):a.splice(i,1);set({flags:a.slice(0,5).join(',')},1)}};
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)set({model:b.dataset.v},1)};
 $('fonts').onclick=e=>{const b=e.target.closest('button');if(b){set({font:b.dataset.v},1);loadFont()}};
 $('pals').onclick=e=>{const b=e.target.closest('button');if(b){const p=PALS[b.dataset.i];set({c1:p[0],c2:p[1],c3:p[2],c4:p[3]},1)}};
@@ -376,7 +413,7 @@ $('bOpen').onclick=()=>$('fMod').click();
 $('fMod').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());if(!o.studioCracha||!o.badge)throw 0;const b={...BASE};
     for(const k in BASE){const v=o.badge[k];if(typeof v!==typeof BASE[k])continue;if(/^c[1-4]$/.test(k)&&!/^#[0-9a-f]{6}$/i.test(v))continue;if(/^(photo|logo2?)$/.test(k)&&v&&!/^data:image\/(png|jpeg|webp);base64,/.test(v))continue;
-      if(k==='model'&&!MODELS.some(q=>q[0]===v)||k==='font'&&!FONTS.some(q=>q[0]===v)||k==='lang'&&!LAB[v])continue;if(typeof v==='number'&&!isFinite(v))continue;b[k]=v}
+      if(k==='model'&&!MODELS.some(q=>q[0]===v)||k==='font'&&!FONTS.some(q=>q[0]===v)||k==='lang'&&!LAB[v]||k==='flags'&&!v.split(',').every(q=>!q||Object.hasOwn(FLAGS,q)))continue;if(typeof v==='number'&&!isFinite(v))continue;b[k]=v}
     add(b);say('Modèle ouvert.')}catch(x){say('Ce fichier n’est pas un modèle Studio Crachá.')}};
 let dr=null;const cv=$('cv');
 cv.onpointerdown=e=>{if(!box)return;const r=cv.getBoundingClientRect(),k=W/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,P=box.P;if(x<P[0]||y<P[1]||x>P[0]+P[2]||y>P[1]+P[3])return;keep(1);dr={x:e.clientX,y:e.clientY,k,px:S().px,py:S().py,b:box};cv.setPointerCapture(e.pointerId)};
