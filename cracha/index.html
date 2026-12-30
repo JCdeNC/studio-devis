@@ -12,7 +12,7 @@
 <meta name="claude:search" content="Un petit atelier pour créer un crachá (badge) de guide, recto seul. On choisit un modèle, la police, les couleurs, la photo, le logo et un QR code, avec un aperçu en direct pendu à un cordon sur fond jaune. On enregistre le résultat en JPEG ou en PDF à taille réelle pour l'impression. Générateur de badge, carte professionnelle, ID card maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Montserrat:wght@500;800&family=Poppins:wght@500;700&family=Oswald:wght@400;600&family=Nunito:wght@600;900&family=Playfair+Display:wght@500;800&family=Raleway:wght@500;800&family=Bebas+Neue&family=Lobster&family=Roboto+Slab:wght@400;800&family=Archivo+Narrow:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Manrope:wght@500;800&family=Barlow:wght@500;700&family=Sora:wght@400;700&family=Montserrat:wght@500;800&family=Poppins:wght@500;700&family=Oswald:wght@400;600&family=Nunito:wght@600;900&family=Playfair+Display:wght@500;800&family=Raleway:wght@500;800&family=Bebas+Neue&family=Lobster&family=Roboto+Slab:wght@400;800&family=Archivo+Narrow:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--sun:light-dark(#f6c738,#3a2d08);--bg:light-dark(#fff,#171611);--ink:light-dark(#1c1a14,#f6f1e3);--soft:light-dark(#5e594b,#bdb6a2);--line:light-dark(#d9d4c5,#45412f);--field:light-dark(#fff,#232117);--act:light-dark(#1c1a14,#f6c738);--on:light-dark(#fff,#1c1a14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -71,6 +71,9 @@ input[type=color]{display:block;width:100%;height:44px;margin-top:4px;padding:3p
 .ck input{width:22px;height:22px;accent-color:var(--act);flex:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pick button[aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.models button{padding:8px 6px 6px;font-size:14px;text-align:center}
+.models canvas{display:block;width:100%;height:auto;border-radius:5px;margin-bottom:6px;box-shadow:0 1px 5px #0004}
 .pal button{padding:0;width:58px;height:44px;overflow:hidden;display:flex}
 .pal i{flex:1;height:100%}
 .fonts button{font-size:18px;font-weight:700}
@@ -89,18 +92,20 @@ dialog h2{margin:0;font-size:22px;line-height:1.2}
     <label style="flex:1 1 180px">Mes crachás<select id="list"></select></label>
   </div>
   <div class="row">
-    <button id="bNew">Nouveau</button><button id="bDup">Dupliquer</button><button id="bDel">Supprimer</button><button id="bUndo" disabled>Annuler</button>
+    <button id="bNew">Nouveau</button><button id="bDup">Dupliquer</button><button id="bDel">Supprimer</button><button id="bUndo" disabled>Annuler</button><button id="bOpen">Ouvrir un modèle</button><button id="bSave">Partager ce modèle</button>
   </div>
 
   <fieldset><legend>Modèle</legend>
-    <div class="row pick" id="models"></div>
+    <div class="row pick models" id="models"></div>
     <div class="g"><label>Format<select id="f-size"><option value="1">Carte standard, 54 × 85,6 mm</option><option value="1.6">Grand badge, 86,4 × 137 mm</option></select></label>
+    <label id="motBox">Motif du fond<select id="f-motif"><option value="rio">Montagnes de Rio</option><option value="wave">Vagues de Copacabana</option><option value="line">Lignes fines</option><option value="none">Aucun</option></select></label>
     <label class="ck"><input type="checkbox" id="f-slot">Marquer le trou du cordon</label></div>
   </fieldset>
 
   <fieldset><legend>Photo et logo</legend>
-    <div class="row"><button id="bPhoto">Choisir la photo</button><button id="xPhoto">Retirer la photo</button><button id="bLogo">Choisir le logo</button><button id="xLogo">Retirer le logo</button></div>
-    <input type="file" id="fPhoto" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="fLogo" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="row"><button id="bPhoto">Choisir la photo</button><button id="xPhoto">Retirer la photo</button><button id="bLogo">Choisir le logo</button><button id="xLogo">Retirer le logo</button><button id="bLogo2">Choisir un 2e logo</button><button id="xLogo2">Retirer le 2e logo</button></div>
+    <input type="file" id="fPhoto" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="fLogo" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="fLogo2" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="fMod" accept=".json,application/json" hidden>
+    <p class="note" style="margin:0 0 12px">Le 2e logo apparaît sur le modèle Horizon. Préférez un logo PNG à fond transparent.</p>
     <div class="g"><label>Zoom de la photo<input type="range" id="f-zoom" min="1" max="3" step=".02"></label>
     <label id="shapeBox">Forme de la photo<select id="f-shape"><option value="round">Ronde</option><option value="soft">Coins arrondis</option><option value="square">Carrée</option></select></label></div>
   </fieldset>
@@ -113,8 +118,12 @@ dialog h2{margin:0;font-size:22px;line-height:1.2}
       <label>Langues<input type="text" id="f-langs" maxlength="50"></label>
       <label>N° Cadastur<input type="text" id="f-cad" maxlength="30"></label>
       <label>Valable jusqu’au<input type="text" id="f-valid" maxlength="20" placeholder="MM/AAAA"></label>
+      <label>Agence<input type="text" id="f-agency" maxlength="40"></label>
+      <label>Téléphone<input type="text" id="f-phone" maxlength="24"></label>
+      <label class="w">E-mail<input type="text" id="f-mail" maxlength="60" inputmode="email"></label>
       <label>Entreprise ou marque<input type="text" id="f-brand" maxlength="30"></label>
       <label>Étiquette<input type="text" id="f-tag" maxlength="20"></label>
+      <label class="w">Langue des libellés<select id="f-lang"><option value="fr">Français</option><option value="pt">Portugais</option><option value="en">Anglais</option></select></label>
       <label class="w">Bas du badge (site, Instagram ou téléphone)<input type="text" id="f-foot" maxlength="48"></label>
       <label class="w">QR code : lien à ouvrir (facultatif)<input type="text" id="f-qr" maxlength="200" placeholder="https://… ou https://wa.me/5521…"></label>
     </div>
@@ -147,13 +156,15 @@ dialog h2{margin:0;font-size:22px;line-height:1.2}
 <script>
 {
 const $=i=>document.getElementById(i), W=54, H=85.6, BL=2, KEY='studio-cracha.v1';
-const FONTS=[['Montserrat',800,500],['Poppins',700,500],['Oswald',600,400],['Nunito',900,600],['Playfair Display',800,500],['Raleway',800,500],['Bebas Neue',400,400],['Lobster',400,400],['Roboto Slab',800,400],['Archivo Narrow',700,500]];
-const PALS=[['#16332a','#2f9e44','#ffffff','#16332a'],['#350a07','#ee8938','#ffffff','#350a07'],['#0b3c8c','#ffc72c','#ffffff','#10203f'],['#111111','#e0b14a','#ffffff','#111111'],['#b3202a','#ffd9a0','#fffaf3','#3b0d10'],['#0e7c86','#ff6f59','#ffffff','#12343a'],['#f4c430','#0a5c36','#1b1b1b','#ffffff']];
-const MODELS=[['band','Bandeau'],['photo','Grande photo'],['side','Bande latérale']];
-const BASE={model:'band',size:'1',slot:true,zoom:1,px:0,py:0,shape:'round',name:'Anthony',role:'Guide de tourisme',place:'Visites des favelas',langs:'Français · Português',cad:'',valid:'',brand:'Rio de Janeiro',tag:'Guide',foot:'',qr:'',font:'Montserrat',ns:1,ts:1,caps:false,c1:'#16332a',c2:'#2f9e44',c3:'#ffffff',c4:'#16332a',pdf:'a4',photo:'',logo:''};
-const TXT=['name','role','place','langs','cad','valid','brand','tag','foot','qr'];
+const FONTS=[['Manrope',800,500],['Sora',700,400],['Barlow',700,500],['Montserrat',800,500],['Poppins',700,500],['Oswald',600,400],['Nunito',900,600],['Playfair Display',800,500],['Raleway',800,500],['Bebas Neue',400,400],['Lobster',400,400],['Roboto Slab',800,400],['Archivo Narrow',700,500]];
+const PALS=[['#1f8f73','#ffb347','#ffffff','#15211d'],['#16332a','#2f9e44','#ffffff','#16332a'],['#350a07','#ee8938','#ffffff','#350a07'],['#0b3c8c','#ffc72c','#ffffff','#10203f'],['#111111','#e0b14a','#ffffff','#111111'],['#b3202a','#ffd9a0','#fffaf3','#3b0d10'],['#0e7c86','#ff6f59','#ffffff','#12343a'],['#f4c430','#0a5c36','#1b1b1b','#ffffff']];
+const MODELS=[['horiz','Horizon'],['sign','Signature'],['prest','Prestige'],['cred','Accréditation'],['band','Bandeau'],['photo','Grande photo'],['side','Bande latérale']];
+const BASE={model:'horiz',motif:'rio',lang:'fr',size:'1',slot:true,zoom:1,px:0,py:0,shape:'round',name:'Anthony',role:'Guide de tourisme',place:'Visites des favelas',langs:'Français · Português',cad:'',valid:'',brand:'Rio de Janeiro',tag:'Guide',foot:'',qr:'',font:'Manrope',ns:1,ts:1,caps:false,c1:'#1f8f73',c2:'#ffb347',c3:'#ffffff',c4:'#15211d',pdf:'a4',photo:'',logo:'',logo2:'',agency:'',phone:'',mail:''};
+const PRO=['horiz','sign','prest','cred'];
+const LAB={fr:['Spécialité','Langues','Cadastur','Valable jusqu’au','Agence','Téléphone','E-mail'],pt:['Especialidade','Idiomas','Cadastur','Válido até','Agência','Telefone','E-mail'],en:['Speciality','Languages','Cadastur','Valid until','Agency','Phone','E-mail']};
+const TXT=['agency','phone','mail','name','role','place','langs','cad','valid','brand','tag','foot','qr'];
 let db={list:[{...BASE}],cur:0}, undo=[], lastPush=0, box=null;
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.list&&o.list.length)db={list:o.list.map(x=>({...BASE,...x})),cur:Math.min(o.cur|0,o.list.length-1)}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.list&&o.list.length)db={list:o.list.map(x=>!x.motif&&!x.photo&&x.model==='band'&&x.name==='Anthony'?{...BASE}:{...BASE,...x}),cur:Math.min(o.cur|0,o.list.length-1)}}catch(e){}
 const S=()=>db.list[db.cur];
 
 /* ---------- Dessin : unités = millimètres d'une carte de 54 mm de large ---------- */
@@ -172,6 +183,7 @@ function draw(x,s){
   const text=(t,a,b,z,bold,c,al,w)=>{z=fit(t,z,bold,w);x.font=font(z,bold);x.fillStyle=c;x.textAlign=al;x.textBaseline='middle';x.fillText(t,a,b)};
   const E=BL+1, m=s.model;
   rect(-E,-E,W+2*E,H+2*E,s.c3);
+  if(PRO.includes(m))return pro(x,s,{f,T,font,rr,rect,fit,text,E,m});
   const footH=s.foot?6:0, top=s.slot?10.5:4;
   // Bandeaux et zones de texte
   let P, zone, al='center', tx=W/2, tw=W-8, ink=s.c4, bgText=s.c3;
@@ -213,11 +225,12 @@ function draw(x,s){
   const det=[];
   if(s.langs)det.push({t:s.langs,z:2.7*T,h:3.6*T,g:.5});
   if(s.cad)det.push({t:(qr?'':'Cadastur ')+s.cad,z:(qr?3:3.2)*T,b:true,h:6*T,g:1.4,pill:!qr,lab:qr?'Cadastur':''});
-  if(s.valid)det.push({t:'Valable jusqu’au '+s.valid,z:2.4*T,h:3.2*T,g:1});
+  for(const q of['agency','phone','mail'])if(s[q])det.push({t:s[q],z:2.6*T,h:3.4*T,g:.6});
+  if(s.valid)det.push({t:LAB[s.lang][3]+' '+s.valid,z:2.4*T,h:3.2*T,g:1});
   if(qr)it.push({qr,h:15.5,g:2.2});else it.push(...det);
   const need=it.reduce((a,q,i)=>a+q.h+(i?q.g:0),0), av=zone[1]-zone[0], k=Math.min(1,av/need);
   let y=zone[0]+Math.max(0,(av-need*k)*(m==='side'?.3:.42));
-  const accent=Math.abs(lum(s.c2)-lum(bgText))>.16?s.c2:ink;
+  const accent=(Math.max(lum(s.c2),lum(bgText))+.05)/(Math.min(lum(s.c2),lum(bgText))+.05)>2.3?s.c2:ink;
   it.forEach((q,i)=>{if(i)y+=q.g*k;const h=q.h*k,c=y+h/2;
     if(q.qr){const n=q.qr.getModuleCount(),row=det.length?22:0,qx=al==='left'?tx:(W-(h+(row?2.5+row:0)))/2,u=(h-1.6)/n;
       rr(qx,y,h,h,1.2);x.fillStyle='#fff';x.fill();x.fillStyle='#111';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.qr.isDark(a,b))x.fillRect(qx+.8+b*u,y+.8+a*u,u*1.02,u*1.02);
@@ -230,9 +243,92 @@ function draw(x,s){
   if(s.foot){const a=m==='side'?6:-E;rect(a,H-footH,W+E-a,footH+E,s.c2);text(s.foot,(Math.max(0,a)+W)/2,H-footH/2+.1,3*T,true,on(s.c2),'center',W-Math.max(0,a)-6)}
   if(s.slot){rr((W-13)/2,4,13,3,1.5);x.fillStyle='#fff';x.fill();x.lineWidth=.15;x.strokeStyle='#8a8a8a';x.stroke()}
 }
+/* ---------- Modèles professionnels ---------- */
+const mix=(h,g,a)=>{const p=rgb(h),q=rgb(g);return '#'+p.map((v,i)=>Math.round(v+(q[i]-v)*a).toString(16).padStart(2,'0')).join('')};
+function motif(x,s,y0,y1,c,E){if(s.motif==='none')return;x.save();x.beginPath();x.rect(-E,y0,W+2*E,y1-y0);x.clip();
+  if(s.motif==='rio'){const b=y1;x.fillStyle=rgba(c,.09);x.beginPath();x.moveTo(-E,b);x.lineTo(-E,b-9);x.bezierCurveTo(2,b-12,5,b-15,9,b-17.5);x.lineTo(10.4,b-17.5);x.bezierCurveTo(13,b-13,17,b-10,22,b-9);x.bezierCurveTo(28,b-13,31,b-12,34,b-8);x.bezierCurveTo(42,b-6,50,b-7,W+E,b-10);x.lineTo(W+E,b);x.fill();
+    x.fillStyle=rgba(c,.13);x.beginPath();x.moveTo(-E,b);x.lineTo(-E,b-3);x.bezierCurveTo(8,b-5,18,b-5,26,b-3.4);x.bezierCurveTo(28,b-7,33,b-7.6,35.6,b-3.6);x.bezierCurveTo(36.6,b-3,37.4,b-3,38,b-3.8);x.bezierCurveTo(38.8,b-9.5,40.6,b-14,44,b-14);x.bezierCurveTo(47.8,b-14,49,b-8.5,50.2,b-3.6);x.bezierCurveTo(52,b-2.4,54,b-2,W+E,b-1.8);x.lineTo(W+E,b);x.fill()}
+  else if(s.motif==='wave'){x.fillStyle=rgba(c,.1);for(let y=y0-4;y<y1+4;y+=5.2){x.beginPath();for(let a=-E;a<=W+E;a+=.5)x.lineTo(a,y+1.5*Math.sin(a*.42));for(let a=W+E;a>=-E;a-=.5)x.lineTo(a,y+2.6+1.5*Math.sin(a*.42+.9));x.fill()}}
+  else{x.strokeStyle=rgba(c,.17);x.lineWidth=.12;for(let i=0;i<26;i++){x.beginPath();for(let a=-E;a<=W+E;a+=.6)x.lineTo(a,y0+(y1-y0)*(.5+.5*Math.sin(a*.075+i*.09)*Math.cos(a*.03-i*.05))+i*.75-9);x.stroke()}}
+  x.restore()}
+function pro(x,s,{f,T,font,rr,rect,fit,text,E,m}){
+  const M=5,CW=W-2*M,d=s.slot?0:-5.5,oc=on(s.c1),dark=mix(s.c1,'#000000',.3);
+  const seen=(c,bg)=>{const a=lum(c),b=lum(bg);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  const read=(c,bg,alt)=>{for(let i=0;i<=6;i++){const q=mix(c,on(bg),i*.12);if(seen(q,bg)>=3.4)return q}return alt};
+  const grad=(y0,y1,...st)=>{const g=x.createLinearGradient(0,y0,0,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
+  const spw=(t,z,b,sp)=>{x.font=font(z,b);return[...t].reduce((a,q)=>a+x.measureText(q).width+sp*z,0)-sp*z};
+  const spaced=(t,a,y,z,b,c,sp,w)=>{const l=spw(t,z,b,sp);if(l>w)z*=w/l;x.font=font(z,b);x.fillStyle=c;x.textAlign='left';x.textBaseline='middle';for(const q of t){x.fillText(q,a,y);a+=x.measureText(q).width+sp*z}};
+  const photo=(P,r)=>{const im=image(s.photo);x.save();rr(...P,r);x.clip();
+    if(im){const k=Math.max(P[2]/im.naturalWidth,P[3]/im.naturalHeight)*s.zoom,w=im.naturalWidth*k,h=im.naturalHeight*k;rect(...P,'#fff');x.drawImage(im,P[0]+(P[2]-w)/2+s.px*(w-P[2])/2,P[1]+(P[3]-h)/2+s.py*(h-P[3])/2,w,h);box={P,w,h}}
+    else{box=null;x.fillStyle=grad(P[1],P[1]+P[3],[0,mix(s.c2,'#ffffff',.72)],[1,mix(s.c2,'#ffffff',.5)]);x.fillRect(...P);const u=Math.min(P[2],P[3]*.85),cx=P[0]+P[2]/2,cy=P[1]+P[3]*.4;x.fillStyle=mix(s.c1,'#ffffff',.25);x.beginPath();x.arc(cx,cy,u*.19,0,7);x.fill();x.beginPath();x.ellipse(cx,P[1]+P[3]+u*.06,u*.4,Math.max(1,P[1]+P[3]+u*.06-cy-u*.25),0,Math.PI,0);x.fill()}
+    x.restore()};
+  // Ligne du haut : logo, marque, étiquette
+  const head=(y,ink,tag)=>{let tw=0;if(tag&&s.tag){const t=s.tag.toUpperCase(),z=2.05*T;tw=Math.min(spw(t,z,true,.1)+4.4,22);rr(W-M-tw,y-2.3,tw,4.6,.9);x.fillStyle=s.c2;x.fill();spaced(t,W-M-tw+2.2,y+.1,z,true,on(s.c2),.1,tw-4.4)}
+    let a=M,room=CW-(tw?tw+2:0);const lg=image(s.logo);if(lg){const k=Math.min(8/lg.naturalHeight,Math.min(20,room)/lg.naturalWidth),w=lg.naturalWidth*k,h=lg.naturalHeight*k;x.drawImage(lg,a,y-h/2,w,h);a+=w+1.8;room-=w+1.8}
+    if(s.brand&&room>6)text(s.brand,a,y+.1,3.3*T,true,ink,'left',room)};
+  const qrAt=(a,b,z)=>{if(!s.qr.trim()||!window.qrcode)return false;let q;try{q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(s.qr.trim())));q.make()}catch(e){return false}
+    if(a===null)return true;const n=q.getModuleCount(),u=(z-1.6)/n;rr(a,b,z,z,.9);x.fillStyle='#fff';x.fill();x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(a+.8+j*u,b+.8+i*u,u*1.02,u*1.02);return true};
+  // Identité puis grille d'informations
+  const body=(y0,y1,bg,ink,w,gridW)=>{const nm=(s.caps?s.name.toUpperCase():s.name).trim().split(/\s+/),it=[],ac=read(s.c2,bg,ink),mu=mix(ink,bg,.36);
+    if(nm[0]){const big=6.6*s.ns,rest=nm.slice(1).join(' ');it.push({k:'t',t:nm[0],z:fit(nm[0],big,true,w),b:true,c:ink,h:big*1.05});if(rest)it.push({k:'t',t:rest,z:fit(rest,big*.72,false,w),c:ink,h:big*.84})}
+    if(s.role)it.push({k:'s',t:s.role.toUpperCase(),z:2.25*T,c:ac,h:3.4*T,g:1});
+    const L=LAB[s.lang]||LAB.fr,fl=[[L[0],s.place],[L[1],s.langs],[L[2],s.cad],[L[3],s.valid],[L[4],s.agency],[L[5],s.phone],[L[6],s.mail]].filter(q=>q[1]);
+    if(fl.length){it.push({k:'l',h:.2,g:1.7});const col=(gridW-3)/2,vz=2.65*T;x.font=font(vz,true);const rows=[];let cur=null;
+      const wide=fl.map(q=>x.measureText(q[1]).width>col*1.3);fl.forEach((q,i)=>{if(cur&&!wide[i]){cur.push(q);cur=null}else{const o=[q];o.full=wide[i];rows.push(o);cur=wide[i]?null:o}});
+      rows.forEach((o,i)=>it.push({k:'g',o,h:5.7*T,g:i?.9:1.5,col,vz}))}
+    const need=it.reduce((a,q,i)=>a+q.h+(i?q.g||0:0),0),k=Math.min(1,(y1-y0)/need);let y=y0;
+    it.forEach((q,i)=>{if(i)y+=(q.g||0)*k;const h=q.h*k;
+      if(q.k==='t')text(q.t,M,y+h/2,q.z*k,q.b,q.c,'left',w);
+      else if(q.k==='s')spaced(q.t,M,y+h/2,q.z*k,true,q.c,.09,w);
+      else if(q.k==='l')rect(M,y,gridW,.18,mix(ink,bg,.72));
+      else q.o.forEach((v,j)=>{const a=M+j*(q.col+3),cw=q.o.full?gridW:q.col;spaced(v[0].toUpperCase(),a,y+1.1*k*T,1.7*T*k,false,mu,.06,cw);text(v[1],a,y+3.95*k*T,q.vz*k,true,ink,'left',cw)});
+      y+=h})};
+  const slot=()=>{if(s.slot){rr((W-13)/2,3.6,13,3,1.5);x.fillStyle='#fff';x.fill();x.lineWidth=.12;x.strokeStyle='#8a8a8a';x.stroke()}};
+  const ink=seen(s.c4,s.c3)>=3?s.c4:on(s.c3);
+  if(m==='horiz'){
+    const c=W/2,lg=[image(s.logo),image(s.logo2)].filter(Boolean),fy=H-6,t0=s.slot?8:3,t1=20.6;
+    const curve=(R,A,B,L,q)=>{x.beginPath();x.moveTo(-E,22);x.lineTo(W+E,22);x.lineTo(W+E,R);x.bezierCurveTo(42,A,24,B,-E,L);x.closePath();x.fillStyle=q;x.fill()};
+    rect(-E,22,W+2*E,1,s.c3);curve(38.5,46.5,45.5,47.2,s.c2);curve(30,42.5,43,45,grad(22,46,[0,s.c1],[1,mix(s.c1,'#000000',.16)]));
+    x.save();x.beginPath();x.moveTo(-E,22);x.lineTo(W+E,22);x.lineTo(W+E,30);x.bezierCurveTo(42,42.5,24,43,-E,45);x.closePath();x.clip();motif(x,s,22,45,oc,E);x.restore();
+    if(lg.length){const bw=lg.length>1?19.5:34;lg.forEach((g,i)=>{const cx=lg.length>1?(i?W-M-bw/2:M+bw/2):c,k=Math.min((t1-t0)/g.naturalHeight,bw/g.naturalWidth),w=g.naturalWidth*k,h=g.naturalHeight*k;x.drawImage(g,cx-w/2,(t0+t1)/2-h/2,w,h)});if(lg.length>1)rect(c-.08,t0+1.5,.16,t1-t0-3,mix(ink,s.c3,.72))}
+    else if(s.brand)text(s.brand,c,(t0+t1)/2,5*T,true,ink,'center',CW);
+    const P=[c-12.5,24.6,25,25];x.save();x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=26;x.shadowOffsetY=8;rr(P[0]-.9,P[1]-.9,P[2]+1.8,P[3]+1.8,4);x.fillStyle='#fff';x.fill();x.restore();photo(P,3.2);
+    // Nom centré, puis coordonnées à gauche et QR à droite
+    const nm=(s.caps?s.name.toUpperCase():s.name).trim(),q=qrAt(null),L=LAB[s.lang]||LAB.fr,ac=read(s.c1,s.c3,ink),mu=mix(ink,s.c3,.36);
+    const y0=52.4,y1=fy-3,fl=[[L[4],s.agency],[L[5],s.phone],[L[6],s.mail],[L[0],s.place],[L[1],s.langs],[L[2],s.cad],[L[3],s.valid]].filter(v=>v[1]);
+    const nz=5.4*s.ns,qz=12.6,lw=q?CW-qz-2.5:CW,vz=2.6*T,rh=5.4*T,rows=[];x.font=font(vz,true);
+    const side=q?fl.filter(v=>v[1]!==s.mail).slice(0,2):[],rest=fl.filter(v=>!side.includes(v));side.forEach(v=>rows.push({o:[v],w:lw,side:1}));
+    const col=(CW-3)/2;let cur=null;rest.forEach(v=>{const big=x.measureText(v[1]).width>col*1.3;if(cur&&!big){cur.o.push(v);cur=null}else{const o={o:[v],w:big?CW:col};rows.push(o);cur=big?null:o}});
+    const need=(nm?nz*1.05:0)+(s.role?3.3*T+.6:0)+(rows.length||q?2.9:0)+rows.length*(rh+.7)+(q&&side.length<2?(2-side.length)*(rh+.7):0),k=Math.min(1,(y1-y0)/need);let y=y0+Math.max(0,(y1-y0-need*k)*.35);
+    if(nm){text(nm,c,y+nz*k*.52,nz*k,true,ink,'center',CW);y+=nz*1.05*k}
+    if(s.role){const t=s.role.toUpperCase(),z=2.3*T*k,l=Math.min(spw(t,z,true,.12),CW);y+=.6*k;spaced(t,c-l/2,y+1.65*T*k,z,true,ac,.12,CW);y+=3.3*T*k}
+    if(rows.length||q){y+=1.3*k;rect(M,y,CW,.18,mix(ink,s.c3,.74));y+=1.6*k;const ys=y;
+      rows.forEach((o,i)=>{if(q&&i===side.length&&y<ys+qz*k)y=ys+qz*k+.7*k;o.o.forEach((v,j)=>{const a=M+j*(col+3);spaced(v[0].toUpperCase(),a,y+1*k*T,1.65*T*k,false,mu,.06,o.w);text(v[1],a,y+3.7*k*T,vz*k,true,ink,'left',o.w)});y+=(rh+.7)*k});
+      if(q)qrAt(W-M-qz*k+.5,ys-.3,qz*k)}
+    rect(-E,fy-.8,W+2*E,.9,s.c2);rect(-E,fy,W+2*E,H-fy+E,s.c1);const ft=s.foot||(lg.length?s.brand:'');if(ft)text(ft,c,(fy+H)/2+.1,2.8*T,true,oc,'center',CW)}
+  else if(m==='sign'){
+    const hb=34+d,fy=s.foot?H-6.2:H-2.4;x.fillStyle=grad(0,hb,[0,dark],[1,s.c1]);x.fillRect(-E,-E,W+2*E,hb+E);motif(x,s,-E,hb,oc,E);rect(-E,hb,W+2*E,.8,s.c2);
+    head(12.2+d,oc,true);const P=[M,17.5+d,23.5,28.5];rr(P[0]-.8,P[1]-.8,P[2]+1.6,P[3]+1.6,1.8);x.fillStyle=s.c3;x.fill();photo(P,1.2);
+    qrAt(W-M-13,hb+2.2,13);body(P[1]+P[3]+3,fy-2.2,s.c3,ink,CW,CW);
+    rect(-E,fy,W+2*E,H-fy+E,s.c1);if(s.foot)text(s.foot,W/2,(fy+H)/2+.1,2.7*T,true,oc,'center',CW)}
+  else if(m==='prest'){
+    const ph=54;rect(-E,-E,W+2*E,H+2*E,s.c1);photo([-E,-E,W+2*E,ph+E],0);
+    x.fillStyle=grad(-E,23,[0,rgba(dark,.86)],[1,rgba(dark,0)]);x.fillRect(-E,-E,W+2*E,23+E);
+    x.fillStyle=grad(30,ph+.1,[0,rgba(s.c1,0)],[.62,rgba(s.c1,.86)],[1,rgba(s.c1,1)]);x.fillRect(-E,30,W+2*E,ph-30+.2);
+    motif(x,s,ph+4,H+E,oc,E);head(12.2+d,on(dark),true);
+    const q=qrAt(null),fy=s.foot?H-7:H-3.5;body(45.5,fy-1.4,s.c1,oc,CW,q?CW-16:CW);if(q)qrAt(W-M-14,fy-15.4,14);
+    if(s.foot){rect(M,fy,CW,.18,rgba(oc,.35));text(s.foot,M,fy+3.4,2.6*T,true,read(s.c2,s.c1,oc),'left',CW)}
+    rect(-E,H-1,W+2*E,1+E,s.c2)}
+  else{
+    const bh=15,by=H-bh;head(12.2+d,ink,false);const P=[M,17+d,CW,30-d-([s.place,s.langs,s.cad,s.valid,s.agency,s.phone,s.mail].filter(Boolean).length>2?5:0)];photo(P,1.2);rect(M,P[1]+P[3]+1.6,9,.9,s.c2);
+    const q=qrAt(null);body(P[1]+P[3]+3.6,by-2,s.c3,ink,CW,q?CW-15:CW);if(q)qrAt(W-M-13,by-14.4,13);
+    x.fillStyle=grad(by,H,[0,s.c1],[1,dark]);x.fillRect(-E,by,W+2*E,bh+E);motif(x,s,by,H+E,oc,E);
+    const t=(s.tag||'').toUpperCase(),z=7.4,l=spw(t,z,true,.08),zz=Math.min(z,z*CW/(l||1));if(t)spaced(t,(W-Math.min(l,CW))/2,by+(s.foot?6:7.6),zz,true,oc,.08,CW);
+    if(s.foot)text(s.foot,W/2,by+11.8,2.5*T,true,read(s.c2,s.c1,oc),'center',CW)}
+  slot()}
 function render(k,bleed){const c=document.createElement('canvas');c.width=Math.round((W+2*bleed)*k);c.height=Math.round((H+2*bleed)*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.scale(k,k);x.translate(bleed,bleed);draw(x,S());return c}
 let raf=0;
-function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const cv=$('cv'),k=16;cv.width=W*k;cv.height=Math.round(H*k);const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.scale(k,k);draw(x,S());cv.classList.toggle('grab',!!box);$('tip').textContent=box?'Glissez la photo sur l’aperçu pour la recadrer.':'Choisissez une photo pour remplacer les initiales.';$('strap').style.background=S().c1})}
+function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const cv=$('cv'),k=16;cv.width=W*k;cv.height=Math.round(H*k);const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.scale(k,k);draw(x,S());thumbs();cv.classList.toggle('grab',!!box);$('tip').textContent=box?'Glissez la photo sur l’aperçu pour la recadrer.':'Choisissez une photo pour remplacer les initiales.';$('strap').style.background=S().c1})}
 const loadFont=async()=>{const f=FONTS.find(q=>q[0]===S().font)||FONTS[0];try{await Promise.all([f[1],f[2]].map(w=>document.fonts.load(`${w} 20px "${f[0]}"`,'Aéãç')))}catch(e){}paint()};
 
 /* ---------- État et champs ---------- */
@@ -240,14 +336,15 @@ let sv=0;
 const store=()=>{clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){say('Mémoire pleine : enregistrez votre badge et supprimez-en un ancien.')}},250)};
 function keep(force){const t=Date.now();if(force||t-lastPush>700){undo.push({list:db.list.map(q=>({...q})),cur:db.cur});if(undo.length>40)undo.shift()}lastPush=t;$('bUndo').disabled=false}
 function set(o,force){keep(force);Object.assign(S(),o);sync();store()}
-const F=['size','zoom','shape',...TXT,'ns','ts','c1','c2','c3','c4','pdf'], C=['slot','caps'];
+const F=['motif','lang','size','zoom','shape',...TXT,'ns','ts','c1','c2','c3','c4','pdf'], C=['slot','caps'];
 function sync(){const s=S();
   F.forEach(k=>{const e=$('f-'+k);if(e.value!==String(s[k]))e.value=s[k]});C.forEach(k=>$('f-'+k).checked=s[k]);
   document.querySelectorAll('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.model));
   document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.font));
   $('list').replaceChildren(...db.list.map((q,i)=>new Option(`${i+1}. ${q.name||'Sans nom'}`,i,false,i===db.cur)));
-  $('shapeBox').hidden=s.model==='photo';$('xPhoto').disabled=!s.photo;$('xLogo').disabled=!s.logo;$('f-zoom').disabled=!s.photo;paint()}
-$('models').innerHTML=MODELS.map(m=>`<button data-v="${m[0]}">${m[1]}</button>`).join('');
+  $('shapeBox').hidden=!['band','side'].includes(s.model);$('motBox').hidden=!PRO.includes(s.model);$('xPhoto').disabled=!s.photo;$('xLogo').disabled=!s.logo;$('xLogo2').disabled=!s.logo2;$('xPhoto').hidden=!s.photo;$('xLogo').hidden=!s.logo;$('xLogo2').hidden=!s.logo2;$('f-zoom').disabled=!s.photo;paint()}
+$('models').innerHTML=MODELS.map(m=>`<button data-v="${m[0]}"><canvas width="216" height="342"></canvas>${m[1]}</button>`).join('');
+let tt=0;function thumbs(){clearTimeout(tt);tt=setTimeout(()=>{document.querySelectorAll('#models button').forEach(b=>{const x=b.firstChild.getContext('2d');x.setTransform(4,0,0,4,0,0);const o=box;draw(x,{...S(),model:b.dataset.v});box=o})},120)}
 $('fonts').innerHTML=FONTS.map(f=>`<button data-v="${f[0]}" style="font-family:'${f[0]}';font-weight:${f[1]}">${f[0]}</button>`).join('');
 $('pals').innerHTML=PALS.map((p,i)=>`<button data-i="${i}" aria-label="Palette ${i+1}">${p.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)set({model:b.dataset.v},1)};
@@ -269,9 +366,18 @@ function pick(inp,key,max,type){$(inp).onchange=e=>{const f=e.target.files[0];e.
   i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
     set({[key]:c.toDataURL(type,.9),...(key==='photo'?{zoom:1,px:0,py:0}:{})},1)};
   i.onerror=()=>say('Cette image ne s’ouvre pas. Essayez un fichier JPEG ou PNG.');i.src=u}}
-pick('fPhoto','photo',1400,'image/jpeg');pick('fLogo','logo',700,'image/png');
+pick('fPhoto','photo',1400,'image/jpeg');pick('fLogo','logo',700,'image/png');pick('fLogo2','logo2',700,'image/png');
 $('bPhoto').onclick=()=>$('fPhoto').click();$('bLogo').onclick=()=>$('fLogo').click();
+$('bLogo2').onclick=()=>$('fLogo2').click();$('xLogo2').onclick=()=>set({logo2:''},1);
 $('xPhoto').onclick=()=>set({photo:''},1);$('xLogo').onclick=()=>set({logo:''},1);
+// Modèle partageable : un fichier avec textes, couleurs, photo et logos
+$('bSave').onclick=()=>deliver(new Blob([JSON.stringify({studioCracha:1,badge:S()})],{type:'application/json'}),slug()+'-modele.json',1);
+$('bOpen').onclick=()=>$('fMod').click();
+$('fMod').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o.studioCracha||!o.badge)throw 0;const b={...BASE};
+    for(const k in BASE){const v=o.badge[k];if(typeof v!==typeof BASE[k])continue;if(/^c[1-4]$/.test(k)&&!/^#[0-9a-f]{6}$/i.test(v))continue;if(/^(photo|logo2?)$/.test(k)&&v&&!/^data:image\/(png|jpeg|webp);base64,/.test(v))continue;
+      if(k==='model'&&!MODELS.some(q=>q[0]===v)||k==='font'&&!FONTS.some(q=>q[0]===v)||k==='lang'&&!LAB[v])continue;if(typeof v==='number'&&!isFinite(v))continue;b[k]=v}
+    add(b);say('Modèle ouvert.')}catch(x){say('Ce fichier n’est pas un modèle Studio Crachá.')}};
 let dr=null;const cv=$('cv');
 cv.onpointerdown=e=>{if(!box)return;const r=cv.getBoundingClientRect(),k=W/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,P=box.P;if(x<P[0]||y<P[1]||x>P[0]+P[2]||y>P[1]+P[3])return;keep(1);dr={x:e.clientX,y:e.clientY,k,px:S().px,py:S().py,b:box};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!dr)return;const c=v=>Math.max(-1,Math.min(1,v)),rx=(dr.b.w-dr.b.P[2])/2,ry=(dr.b.h-dr.b.P[3])/2;if(rx>.01)S().px=c(dr.px+(e.clientX-dr.x)*dr.k/rx);if(ry>.01)S().py=c(dr.py+(e.clientY-dr.y)*dr.k/ry);paint()};
@@ -293,12 +399,13 @@ function pdfBytes(jpg,w,h,scale,mode){const mm=72/25.4,cw=W*scale,ch=H*scale,b=B
 const slug=()=>('cracha-'+(S().name||'badge')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
 const inClaude=!!(window.claude&&window.claude.use);let dl=null;if(inClaude)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
 const show=(u,t)=>{$('dImg').src=u;$('dTxt').textContent=t;$('dlg').showModal()};$('dOk').onclick=()=>$('dlg').close();
-async function deliver(blob,name){
+async function deliver(blob,name,mod){
   if(inClaude){if(dl){try{await dl.save({filename:name,data:blob});say('Fichier enregistré.')}catch(e){say('Enregistrement annulé.')}return}
+    if(mod){say('Le partage de modèle n’est pas possible depuis cette page.');return}
     show(render(16,0).toDataURL('image/jpeg',.92),'Cette page ne peut pas envoyer de fichier ici. Appui long ou clic droit sur l’image pour l’enregistrer.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Fichier enregistré dans vos téléchargements.')}
 async function out(kind){const bs=[$('bPdf'),$('bJpg')];bs.forEach(b=>b.disabled=true);
-  try{await loadFont();for(const u of[S().photo,S().logo])if(u){image(u);await imgs.get(u).decode().catch(()=>{})}
+  try{await loadFont();for(const u of[S().photo,S().logo,S().logo2])if(u){image(u);await imgs.get(u).decode().catch(()=>{})}
     const sc=+S().size,k=DPI/25.4*(sc>1?1:1);
     if(kind==='jpg'){const c=render(k,0);await deliver(new Blob([jpegBytes(c,Math.round(DPI/sc))],{type:'image/jpeg'}),slug()+'.jpg')}
     else{const c=render(k,BL);await deliver(new Blob(pdfBytes(jpegBytes(c,DPI),c.width,c.height,sc,S().pdf),{type:'application/pdf'}),slug()+'.pdf')}
